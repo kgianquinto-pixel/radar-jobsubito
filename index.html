@@ -446,7 +446,7 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
     const esito = x.discardReason ? x.discardReason : (labels[x.status] || '');
     return `<article class="rs-card ${fatto ? 'fatto' : ''}" data-id="${esc(x.id)}">
       <div class="rs-card-top"><div><div class="rs-nome">${esc(x.name)} ${daVerificare(x) ? '<span class="chip warn">Da verificare</span>' : ''}</div>
-      <div class="rs-sub">${esc([x.location, x.region].filter(Boolean).join(' · ') || 'Zona da verificare')} · ${tel ? `<a href="tel:${esc(tel.replace(/\s/g, ''))}">${esc(tel)}</a>` : `<a href="${cerca}" target="_blank" rel="noopener">cerca il telefono</a>`}</div></div>
+      <div class="rs-sub">${esc([x.location, x.region].filter(Boolean).join(' · ') || 'Zona da verificare')} · ${tel ? `<a href="tel:${esc(tel.replace(/\s/g, ''))}">${esc(tel)}</a>` : `<a href="${cerca}" target="_blank" rel="noopener">cerca il telefono</a>`}${x.website ? ` · <a href="${esc(/^https?:/i.test(x.website) ? x.website : 'https://' + x.website)}" target="_blank" rel="noopener">sito</a>` : ''}${/Contatti trovati da JOE/.test(x.notes || '') ? ' <span class="rs-quando">(trovati da JOE: verificate)</span>' : ''}</div></div>
       <select class="rs-owner" aria-label="Chi chiama">${['Da assegnare', ...TEAM].map(t => `<option ${x.owner === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <div class="rs-ruoli">${r.slice(0, 2).map(v => `<span class="chip" title="${esc(v)}">${esc(v)}</span>`).join('')}${r.length > 2 ? `<span class="chip more" title="${esc(r.slice(2).join(' · '))}">+${r.length - 2} altre</span>` : ''}<span class="rs-quando">${esc(giorniFa(x.createdAt))}</span></div>
       ${fatto ? `<div class="rs-esito">Esito: <b>${esc(esito)}</b></div>` : ''}
