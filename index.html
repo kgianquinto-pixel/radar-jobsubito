@@ -476,7 +476,13 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     // Nuovo giorno: JOE sceglie le aziende migliori non ancora lavorate.
     const candidati = data.filter(x => attiva(x) && !archiviata(x) && !turismo(x) && x.status === 'new' && !daVerificare(x) && String(x.source || '').startsWith('JOE'))
       .sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || String(a.name).localeCompare(String(b.name)));
-    elencoOggi = { giorno: g, ids: candidati.slice(0, QUANTE_AL_GIORNO).map(x => x.id) };
+    // Le 10 del giorno a turno tra i profili (Amministrativi, Segreteria, Magazzino, Customer service…).
+    const perProfilo = new Map();
+    candidati.forEach(x => { const k = x.sector || ''; if (!perProfilo.has(k)) perProfilo.set(k, []); perProfilo.get(k).push(x); });
+    const scelte = [];
+    while (scelte.length < QUANTE_AL_GIORNO && [...perProfilo.values()].some(l => l.length))
+      for (const l of perProfilo.values()) if (l.length && scelte.length < QUANTE_AL_GIORNO) scelte.push(l.shift());
+    elencoOggi = { giorno: g, ids: scelte.map(x => x.id) };
     await window.radarCloud?.scriviDocumento?.('chiamate_oggi', elencoOggi);
     return elencoOggi;
   }
