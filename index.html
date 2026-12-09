@@ -411,7 +411,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TEAM = ['Katia', 'Gianluca', 'Michela', 'Simone'];
-  const QUANTE_AL_GIORNO = 10;           // aziende scelte da JOE ogni giorno
+  const QUANTE_AL_GIORNO = 20;           // aziende scelte da JOE ogni giorno (decisione del 9 dicembre 2026)
   const LINKEDIN_A_TESTA = 5;            // aziende da caricare da LinkedIn per persona
   const PROFILI = ['Amministrativi e contabili', 'Back office e gestione ordini', 'Segreteria e front office', 'Magazzinieri e logistica',
     'Operai di produzione generici', 'Cuochi, aiuto cuochi e camerieri', 'OSS', 'Customer service', 'Commerciali con fisso',
@@ -478,7 +478,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     // Nuovo giorno: JOE sceglie le aziende migliori non ancora lavorate.
     const candidati = data.filter(x => attiva(x) && !archiviata(x) && !turismo(x) && x.status === 'new' && !daVerificare(x) && String(x.source || '').startsWith('JOE'))
       .sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || String(a.name).localeCompare(String(b.name)));
-    // Le 10 del giorno: una per regione (al massimo), alternando anche i profili.
+    // Le 20 del giorno: si gira tra le regioni (una per regione a ogni giro), alternando anche i profili.
     // L'ordine delle regioni ruota ogni giorno, così non restano fuori sempre le stesse.
     const perRegione = new Map();
     candidati.forEach(x => { const k = x.region || ''; if (!perRegione.has(k)) perRegione.set(k, []); perRegione.get(k).push(x); });
