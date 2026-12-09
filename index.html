@@ -431,7 +431,9 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   // Ristorazione, hotel, OSS e simili: tenute a parte in una scheda dedicata.
   const PROFILI_TURISMO = ['Cuochi, aiuto cuochi e camerieri', 'OSS (operatori sociosanitari)', 'OSS'];
   const NOMI_TURISMO = /hotel|albergo|resort|gasthof|hof\b|alm\b|chalet|residence|camping|agriturismo|ristorant|pizzeri|trattori|osteria|\bbar\b|caff[eè]|bistro|restaurant|catering|ristorazione|\bmensa|\bspa\b|wellness|terme|rifugio|b&b|ostello|villaggio turistico|\blido\b|\brsa\b|casa di riposo|residenza (sanitaria|per anziani)|cooperativa sociale|coop\.? sociale|anziani/i;
-  const turismo = x => PROFILI_TURISMO.includes(x.sector) || NOMI_TURISMO.test(String(x.name || ''));
+  // Un hotel o ristorante che cerca uno dei 4 profili di JOE (es. reception) resta tra le aziende da chiamare.
+  const PROFILI_JOE = ['Amministrativi e contabili', 'Segreteria e front office', 'Magazzinieri e logistica', 'Customer service'];
+  const turismo = x => PROFILI_TURISMO.includes(x.sector) || (NOMI_TURISMO.test(String(x.name || '')) && !PROFILI_JOE.includes(x.sector));
 
   // ---------- Struttura: menu a sinistra, contenuto a destra ----------
   document.body.classList.add('rs');
@@ -476,12 +478,21 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     // Nuovo giorno: JOE sceglie le aziende migliori non ancora lavorate.
     const candidati = data.filter(x => attiva(x) && !archiviata(x) && !turismo(x) && x.status === 'new' && !daVerificare(x) && String(x.source || '').startsWith('JOE'))
       .sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || String(a.name).localeCompare(String(b.name)));
-    // Le 10 del giorno a turno tra i profili (Amministrativi, Segreteria, Magazzino, Customer service…).
-    const perProfilo = new Map();
-    candidati.forEach(x => { const k = x.sector || ''; if (!perProfilo.has(k)) perProfilo.set(k, []); perProfilo.get(k).push(x); });
-    const scelte = [];
-    while (scelte.length < QUANTE_AL_GIORNO && [...perProfilo.values()].some(l => l.length))
-      for (const l of perProfilo.values()) if (l.length && scelte.length < QUANTE_AL_GIORNO) scelte.push(l.shift());
+    // Le 10 del giorno: una per regione (al massimo), alternando anche i profili.
+    // L'ordine delle regioni ruota ogni giorno, così non restano fuori sempre le stesse.
+    const perRegione = new Map();
+    candidati.forEach(x => { const k = x.region || ''; if (!perRegione.has(k)) perRegione.set(k, []); perRegione.get(k).push(x); });
+    const regioni = [...perRegione.keys()].sort();
+    const giro = Math.floor(Date.parse(g) / 864e5) % Math.max(1, regioni.length);
+    const ordine = regioni.slice(giro).concat(regioni.slice(0, giro));
+    const usati = {}, scelte = [];
+    while (scelte.length < QUANTE_AL_GIORNO && [...perRegione.values()].some(l => l.length))
+      for (const r of ordine) {
+        const l = perRegione.get(r); if (!l.length || scelte.length >= QUANTE_AL_GIORNO) continue;
+        // nella regione prendo il profilo finora meno presente (a parità, la più prioritaria)
+        let k = 0; l.forEach((x, n) => { if ((usati[x.sector] || 0) < (usati[l[k].sector] || 0)) k = n; });
+        const x = l.splice(k, 1)[0]; usati[x.sector] = (usati[x.sector] || 0) + 1; scelte.push(x);
+      }
     elencoOggi = { giorno: g, ids: scelte.map(x => x.id) };
     await window.radarCloud?.scriviDocumento?.('chiamate_oggi', elencoOggi);
     return elencoOggi;
