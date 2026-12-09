@@ -208,6 +208,12 @@ new MutationObserver(setup).observe(host,{childList:true});setup();})();</script
       }, 700);
     },
     nomeNorm,
+    email: () => utente?.email || '',
+    async approvatore() {
+      if (!utente) return false;
+      const { data: r } = await sb.from('approvatori').select('email').eq('email', utente.email.toLowerCase()).maybeSingle();
+      return !!r;
+    },
     async leggiDocumento(chiave) {
       const { data: r } = await sb.from('documenti').select('dati').eq('chiave', chiave).maybeSingle();
       return r?.dati || null;
@@ -236,6 +242,7 @@ new MutationObserver(setup).observe(host,{childList:true});setup();})();</script
     if (error) {
       snapshot.delete(x.id); // riproverà al prossimo salvataggio
       stato('NON salvato: ' + (error.code === '23505' ? 'azienda già presente in RADAR' : error.message), true);
+      if (error.code === 'P0001') { alert(error.message + '.'); setTimeout(caricaTutto, 300); }  // regola dell'archivio: rimetto i dati veri
       return;
     }
     x._dbid = riga.id;
@@ -343,7 +350,7 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
 .rs-titolo{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 14px}
 .rs-titolo h2{margin:0;font-size:20px;color:#102b4a}
 .rs-titolo span{color:#5c7389;font-weight:600}
-.rs-metriche{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.rs-metriche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .rs-metriche div{background:#fff;border:1px solid #e1e9f0;border-radius:12px;padding:12px 16px}
 .rs-metriche span{display:block;font-size:12.5px;color:#5c7389}
 .rs-metriche b{font-size:26px;color:#102b4a}
@@ -378,13 +385,41 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
  .rs-foot{flex-direction:row;flex-wrap:wrap;margin-top:10px}
  .rs-metriche{grid-template-columns:1fr}
 }
+.rs-titolo .btn{display:inline-flex;align-items:center;gap:6px}
+.rs-sezt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
+.rs-sezt .rs-sez{margin:0}
+.rs-prog{display:inline-block;font-size:12px;font-weight:700;background:#fff4e0;color:#8a5a00;border-radius:20px;padding:2px 9px;margin-right:6px}
+.rs-prog.ok{background:#e1f5ee;color:#0f6e56}
+.rs-ana{font-size:12.5px;color:#36506a;margin:-2px 0 8px}
+.rs-ana.attesa{color:#1f4f7a}.rs-ana.manca{color:#8a5a00}.rs-ana.ok{color:#0f6e56}
+.rs-dialog{border:0;border-radius:16px;padding:22px 24px;width:min(560px,94vw);box-shadow:0 25px 70px #0005}
+.rs-dialog::backdrop{background:#102b4a99}
+.rs-dialog h3{margin:0 0 4px;color:#102b4a;display:flex;align-items:center;gap:8px}
+.rs-dialog label{display:block;font-size:12.5px;color:#36506a;margin-top:10px}
+.rs-dialog label small{color:#8aa0b3}
+.rs-dialog input,.rs-dialog select,.rs-dialog textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #cfdce8;border-radius:9px;font:inherit;font-size:14px}
+.rs-due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rs-errore{color:#a33333;font-size:13px;min-height:18px}
+.rs-scelte{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rs-appr{font-size:13px;border-radius:10px;padding:9px 12px;margin:10px 0}
+.rs-appr.ok{background:#e1f5ee;color:#0f6e56}.rs-appr.no{background:#fff4e0;color:#8a5a00}
+#copyDraft:disabled{opacity:.45;cursor:not-allowed}
+body:not(.rs-approvatore) [data-approve]{display:none!important}
 </style><script>
 /* RADAR 28 · menu laterale, pagina "Oggi", elenco aziende a pagine. Solo aspetto: i dati restano gli stessi. */
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TEAM = ['Katia', 'Gianluca', 'Michela', 'Simone'];
-  const QUANTE_AL_GIORNO = 10;
+  const QUANTE_AL_GIORNO = 10;           // aziende scelte da JOE ogni giorno
+  const LINKEDIN_A_TESTA = 5;            // aziende da caricare da LinkedIn per persona
+  const PROFILI = ['Amministrativi e contabili', 'Back office e gestione ordini', 'Segreteria e front office', 'Magazzinieri e logistica',
+    'Operai di produzione generici', 'Cuochi, aiuto cuochi e camerieri', 'OSS', 'Customer service', 'Commerciali con fisso',
+    'Back office finanziario e assicurativo'];
+  const REGIONI = ['Lazio', 'Toscana', 'Umbria', 'Marche', 'Emilia-Romagna', 'Liguria', 'Piemonte', "Valle d'Aosta", 'Lombardia',
+    'Veneto', 'Trentino-Alto Adige', 'Friuli-Venezia Giulia'];
+  let io = '', approvatore = false, identitaChiesta = false;
+  const daLinkedin = x => String(x.source || '').startsWith('LinkedIn');
   const oggi = () => new Date().toLocaleDateString('sv-SE');
   const main = document.querySelector('main.wrap');
   const ruoli = x => [...new Set(String(x.role || '').split(/\s*;\s*/).map(r => r.trim()).filter(Boolean))];
@@ -449,9 +484,18 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
       <div class="rs-sub">${esc([x.location, x.region].filter(Boolean).join(' · ') || 'Zona da verificare')} · ${tel ? `<a href="tel:${esc(tel.replace(/\s/g, ''))}">${esc(tel)}</a>` : `<a href="${cerca}" target="_blank" rel="noopener">cerca il telefono</a>`}${x.website ? ` · <a href="${esc(/^https?:/i.test(x.website) ? x.website : 'https://' + x.website)}" target="_blank" rel="noopener">sito</a>` : ''}${/Contatti trovati da JOE/.test(x.notes || '') ? ' <span class="rs-quando">(trovati da JOE: verificate)</span>' : ''}</div></div>
       <select class="rs-owner" aria-label="Chi chiama">${['Da assegnare', ...TEAM].map(t => `<option ${x.owner === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <div class="rs-ruoli">${r.slice(0, 2).map(v => `<span class="chip" title="${esc(v)}">${esc(v)}</span>`).join('')}${r.length > 2 ? `<span class="chip more" title="${esc(r.slice(2).join(' · '))}">+${r.length - 2} altre</span>` : ''}<span class="rs-quando">${esc(giorniFa(x.createdAt))}</span></div>
+      ${anagraficaRiga(x)}
       ${fatto ? `<div class="rs-esito">Esito: <b>${esc(esito)}</b></div>` : ''}
       <div class="rs-azioni"><button type="button" data-esito="interested">Interessata</button><button type="button" data-esito="waiting">Richiamare</button><button type="button" data-esito="closed">Non interessata</button><button type="button" data-apri>Apri scheda</button></div>
     </article>`;
+  }
+
+  function anagraficaRiga(x) {
+    const extra = [x.address, x.vat ? 'P.IVA ' + x.vat : '', x.emailArchivio].filter(Boolean).map(esc).join(' · ');
+    if (x.anagrafica === 'da_completare') return '<div class="rs-ana attesa"><i class="ti ti-loader-2" aria-hidden="true"></i> JOE sta completando l\'anagrafica dal sito dell\'azienda (entro un\'ora)</div>';
+    if (x.anagrafica === 'incompleta') return `<div class="rs-ana manca"><i class="ti ti-alert-circle" aria-hidden="true"></i> Mancano: ${esc((x.anagraficaMancano || []).join(', '))}${extra ? ' · ' + extra : ''}</div>`;
+    if (x.anagrafica === 'completa') return `<div class="rs-ana ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Anagrafica completa${extra ? ' · ' + extra : ''}</div>`;
+    return extra ? `<div class="rs-ana">${extra}</div>` : '';
   }
 
   async function disegnaOggi() {
@@ -461,10 +505,19 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
     const nuove = data.filter(x => String(x.createdAt || '').startsWith(oggi())).length;
     const richiamare = data.filter(x => x.status === 'waiting' && attiva(x));
     const interessate = data.filter(x => ['interested', 'meeting'].includes(x.status) && !x.discardReason).length;
-    pOggi.innerHTML = `<div class="rs-titolo"><h2>Da chiamare oggi</h2><span>${fatte} di ${lista.length} fatte</span></div>
-      <div class="rs-metriche"><div><span>Nuove oggi da JOE</span><b>${nuove}</b></div><div><span>Da richiamare</span><b>${richiamare.length}</b></div><div><span>Interessate</span><b>${interessate}</b></div></div>
-      ${lista.length ? lista.map(scheda).join('') : '<p class="rs-vuoto">Oggi non ci sono aziende nuove da chiamare: JOE ne porterà altre domattina.</p>'}
-      ${richiamare.length ? `<h3 class="rs-sez">Da richiamare</h3>${richiamare.filter(x => !el.ids.includes(x.id)).map(scheda).join('')}` : ''}`;
+    const li = data.filter(x => daLinkedin(x) && attiva(x) && (String(x.createdAt || '').startsWith(oggi()) || x.status === 'new'))
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    const caricateOggi = data.filter(x => daLinkedin(x) && String(x.createdAt || '').startsWith(oggi()));
+    const persone = [...new Set([io, ...caricateOggi.map(x => x.addedBy)].filter(Boolean))];
+    const avanzamento = persone.map(p => { const n = caricateOggi.filter(x => x.addedBy === p).length; return `<span class="rs-prog ${n >= LINKEDIN_A_TESTA ? 'ok' : ''}">${esc(p)} ${n}/${LINKEDIN_A_TESTA}</span>`; }).join('');
+    const fatteLi = li.filter(x => x.status !== 'new' || x.discardReason).length;
+    pOggi.innerHTML = `<div class="rs-titolo"><h2>Da chiamare oggi</h2><button type="button" class="btn mint" data-linkedin><i class="ti ti-brand-linkedin" aria-hidden="true"></i> Aggiungi da LinkedIn</button></div>
+      <div class="rs-metriche"><div><span>Caricate oggi da LinkedIn</span><b>${caricateOggi.length}</b></div><div><span>Nuove oggi da JOE</span><b>${nuove}</b></div><div><span>Da richiamare</span><b>${richiamare.length}</b></div><div><span>Interessate</span><b>${interessate}</b></div></div>
+      <div class="rs-sezt"><h3 class="rs-sez">Da LinkedIn · trovate da voi</h3><span>${avanzamento}<span class="rs-quando">${fatteLi} di ${li.length} chiamate</span></span></div>
+      ${li.length ? li.map(scheda).join('') : `<p class="rs-vuoto">Nessuna azienda caricata oggi. Cercate su LinkedIn le aziende che assumono e premete <b>Aggiungi da LinkedIn</b>: ${LINKEDIN_A_TESTA} a testa.</p>`}
+      <div class="rs-sezt"><h3 class="rs-sez">Da JOE · scelte da altre fonti</h3><span class="rs-quando">${fatte} di ${lista.length} chiamate</span></div>
+      ${lista.length ? lista.map(scheda).join('') : '<p class="rs-vuoto">Oggi non ci sono aziende nuove da JOE: ne porterà altre domattina.</p>'}
+      ${richiamare.length ? `<h3 class="rs-sez">Da richiamare</h3>${richiamare.filter(x => !el.ids.includes(x.id) && !li.includes(x)).map(scheda).join('')}` : ''}`;
   }
 
   pOggi.addEventListener('change', e => {
@@ -474,6 +527,7 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
     save(); render();
   });
   pOggi.addEventListener('click', e => {
+    if (e.target.closest('[data-linkedin]')) { apriLinkedin(); return; }
     const card = e.target.closest('.rs-card'); if (!card) return;
     const x = data.find(z => String(z.id) === card.dataset.id); if (!x) return;
     if (e.target.closest('[data-apri]')) { selected = x.id; render(); radarPage('company'); return; }
@@ -499,7 +553,7 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
   pager.className = 'rs-pager';
   companies.querySelector('.tablewrap')?.insertAdjacentElement('afterend', pager);
   let pagina = 0, soloVerificare = false;
-  const mioNome = () => { const m = String($('radarUtente')?.textContent || '').toLowerCase(); return TEAM.find(t => m.includes(t.toLowerCase())) || ''; };
+  const mioNome = () => io || TEAM.find(t => String($('radarUtente')?.textContent || '').toLowerCase().includes(t.toLowerCase())) || '';
   barra.addEventListener('change', () => { pagina = 0; impagina(); });
   pager.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; pagina = Number(b.dataset.p); impagina(); companies.scrollIntoView(); });
 
@@ -528,6 +582,111 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
     n('aziende', data.filter(attiva).length);
   }
 
+  // ---------- Chi sei: serve per assegnare le aziende caricate ----------
+  async function identita() {
+    const em = window.radarCloud?.email?.(); if (!em || identitaChiesta) return;
+    identitaChiesta = true;
+    approvatore = await window.radarCloud.approvatore();
+    document.body.classList.toggle('rs-approvatore', approvatore);
+    const utenti = (await window.radarCloud.leggiDocumento('utenti')) || {};
+    if (utenti[em]) { io = utenti[em]; $('radarUtente').textContent = io; render(); return; }
+    const d = document.createElement('dialog');
+    d.className = 'rs-dialog';
+    d.innerHTML = `<h3>Chi sei?</h3><p class="muted">Serve una volta sola: le aziende che caricherai da LinkedIn risulteranno tue.</p><div class="rs-scelte">${TEAM.map(t => `<button type="button" class="btn secondary" value="${t}">${t}</button>`).join('')}</div>`;
+    document.body.append(d); d.showModal();
+    d.addEventListener('click', async e => {
+      const b = e.target.closest('button[value]'); if (!b) return;
+      io = b.value; utenti[em] = io; d.close(); d.remove();
+      $('radarUtente').textContent = io;
+      await window.radarCloud.scriviDocumento('utenti', utenti);
+      render();
+    });
+  }
+
+  // ---------- Aggiungi da LinkedIn ----------
+  const dl = document.createElement('dialog');
+  dl.className = 'rs-dialog';
+  dl.innerHTML = `<form id="rsLiForm" method="dialog"><h3><i class="ti ti-brand-linkedin" aria-hidden="true"></i> Aggiungi da LinkedIn</h3>
+    <p class="muted">Bastano 4 campi. Telefono, email, sede e P.IVA li cerca JOE sul sito dell'azienda.</p>
+    <label>Link dell'annuncio su LinkedIn *<input name="url" type="url" required placeholder="https://www.linkedin.com/jobs/view/..."></label>
+    <label>Nome dell'azienda *<input name="name" required maxlength="120" placeholder="Rossi Logistica Srl"></label>
+    <div class="rs-due"><label>Ruolo cercato *<input name="role" required maxlength="120" placeholder="Magazziniere"></label>
+    <label>Profilo *<select name="sector" required><option value="">Scegli…</option>${PROFILI.map(p => `<option>${p}</option>`).join('')}</select></label></div>
+    <div class="rs-due"><label>Città *<input name="location" required maxlength="80" placeholder="Torino"></label>
+    <label>Regione *<select name="region" required><option value="">Scegli…</option>${REGIONI.map(r => `<option>${r}</option>`).join('')}</select></label></div>
+    <label>Sito dell'azienda <small>(facoltativo: lo trovi nella pagina LinkedIn dell'azienda, sezione "Informazioni")</small><input name="website" maxlength="200" placeholder="www.rossilogistica.it"></label>
+    <label>Note<textarea name="notes" rows="2" maxlength="600" placeholder="Es. cercano 3 persone, turni"></textarea></label>
+    <p class="rs-errore" id="rsLiErr" role="alert"></p>
+    <div class="rs-azioni"><button type="button" value="annulla">Annulla</button><button type="submit" class="btn mint">Salva in RADAR</button></div></form>`;
+  document.body.append(dl);
+  function apriLinkedin() {
+    if (!io) { identitaChiesta = false; identita(); return; }
+    $('rsLiForm').reset(); $('rsLiErr').textContent = ''; dl.showModal();
+  }
+  dl.querySelector('[value=annulla]').onclick = () => dl.close();
+  $('rsLiForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    for (const k of Object.keys(f)) f[k] = String(f[k]).trim();
+    const err = $('rsLiErr');
+    if (!/^https?:\/\/([a-z]{2,3}\.)?(www\.)?linkedin\.com\//i.test(f.url)) { err.textContent = 'Incolla il link dell\'annuncio preso da LinkedIn (inizia con https://www.linkedin.com/).'; return; }
+    const chiave = window.radarCloud.nomeNorm(f.name);
+    if (!chiave) { err.textContent = 'Scrivi il nome dell\'azienda.'; return; }
+    const oggiIso = new Date().toISOString();
+    const annuncio = { url: f.url.split('?')[0], source: 'LinkedIn', text: f.notes, date: oggiIso.slice(0, 10), savedAt: oggiIso };
+    const esiste = data.find(x => window.radarCloud.nomeNorm(x.name) === chiave);
+    if (esiste) {
+      const commesse = esiste.commesse = esiste.commesse || [];
+      const c = commesse.find(z => z.role === f.role) || (commesse.push({ role: f.role, ads: [] }), commesse[commesse.length - 1]);
+      if (!c.ads.some(a => a.url === annuncio.url)) c.ads.push(annuncio);
+      if (!ruoli(esiste).includes(f.role)) esiste.role = [esiste.role, f.role].filter(Boolean).join('; ');
+      save(); render(); dl.close();
+      alert(`${esiste.name} è già in RADAR (seguita da ${esiste.owner}). Ho aggiunto l'annuncio alla sua scheda.`);
+      return;
+    }
+    data.push({
+      id: Date.now(), name: f.name, role: f.role, sector: f.sector, location: f.location, region: f.region,
+      website: f.website, source: 'LinkedIn · ' + io, url: annuncio.url, owner: io, addedBy: io, status: 'new', stage: 'assigned',
+      approval: 'none', draft: '', notes: `Trovata su LinkedIn da ${io} il ${new Date().toLocaleDateString('it-IT')}.${f.notes ? ' ' + f.notes : ''}`,
+      anagrafica: 'da_completare', joeClassificazione: 'Valido', priority: 3, createdAt: oggiIso, contacts: [],
+      commesse: [{ role: f.role, ads: [annuncio] }],
+    });
+    save(); dl.close(); render();
+  });
+
+  // ---------- Approvazione ufficiale delle email ----------
+  function approvazioni() {
+    const x = data.find(a => a.id === selected); const det = $('detail');
+    const copia = $('copyDraft'); if (!x || !copia || det.querySelector('.rs-appr')) return;
+    const ok = x.approval === 'approved' && x.draft;
+    const quando = x.approvedAt ? new Date(x.approvedAt).toLocaleString('it-IT') : '';
+    const box = document.createElement('div');
+    box.className = 'rs-appr ' + (ok ? 'ok' : 'no');
+    box.innerHTML = ok
+      ? `<i class="ti ti-shield-check" aria-hidden="true"></i> <b>Approvata per l'invio</b>${x.approvedBy ? ' da ' + esc(x.approvedBy) : ''}${quando ? ' il ' + quando : ''}.`
+      : `<i class="ti ti-lock" aria-hidden="true"></i> <b>Non approvata.</b> Si può inviare solo dopo l'approvazione ufficiale di Katia.`;
+    const riga = copia.closest('.row');
+    if (riga.dataset.companyTab) { box.dataset.companyTab = riga.dataset.companyTab; box.hidden = riga.hidden; }
+    riga.before(box);
+    copia.disabled = !ok; copia.title = ok ? '' : 'Serve l\'approvazione ufficiale di Katia';
+    if (ok && x.emailArchivio) {
+      const a = document.createElement('a');
+      a.className = 'btn secondary'; a.textContent = 'Apri nella posta';
+      a.href = `mailto:${encodeURIComponent(x.emailArchivio)}?subject=${encodeURIComponent('Jobsubito · ' + (ruoli(x)[0] || 'personale'))}&body=${encodeURIComponent(x.draft)}`;
+      copia.after(a);
+    }
+    if (approvatore && x.draft && !ok) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn mint'; b.innerHTML = '<i class="ti ti-shield-check" aria-hidden="true"></i> Approva invio';
+      b.onclick = () => {
+        const testo = $('editDraft').value.trim(); if (!testo) return;
+        if (!confirm(`Approvi ufficialmente l'invio di questa email a ${x.name}?`)) return;
+        x.draft = testo; x.approval = 'approved'; save(); log(`Email approvata da ${io || 'Katia'}: ${x.name}`); render();
+      };
+      copia.closest('.row').append(b);
+    }
+  }
+
   // ---------- Navigazione ----------
   const vaiOriginale = window.radarPage;
   let voceAttiva = 'oggi';
@@ -551,7 +710,11 @@ body.rs main.wrap{max-width:1180px;padding-top:26px}
 
   // Ogni volta che RADAR ridisegna (salvataggi, colleghi), aggiorno anche le parti nuove.
   const renderOriginale = window.render;
-  window.render = render = function () { renderOriginale(); riempiFiltri(); impagina(); if (voceAttiva === 'oggi' && !pOggi.hidden) disegnaOggi(); };
+  window.render = render = function () {
+    renderOriginale(); riempiFiltri(); impagina(); approvazioni();
+    if (data.length && !identitaChiesta) identita();
+    if (voceAttiva === 'oggi' && !pOggi.hidden) disegnaOggi();
+  };
   riempiFiltri();
   radarPage('oggi');
 })();
