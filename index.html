@@ -426,13 +426,20 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   const giorniFa = d => { const t = Date.parse(d); if (!t) return ''; const g = Math.floor((Date.now() - t) / 864e5); return g <= 0 ? 'annuncio di oggi' : g === 1 ? 'annuncio di ieri' : `annuncio di ${g} giorni fa`; };
   const attiva = x => !x.discardReason && x.status !== 'closed';
   const daVerificare = x => x.joeClassificazione === 'Da verificare';
+  // Archivio: tutto ciò che c'era prima del 9 dicembre 2026. Non si cancella: serve per i doppioni.
+  const archiviata = x => !!x.archivio;
+  // Ristorazione, hotel, OSS e simili: tenute a parte in una scheda dedicata.
+  const PROFILI_TURISMO = ['Cuochi, aiuto cuochi e camerieri', 'OSS (operatori sociosanitari)', 'OSS'];
+  const NOMI_TURISMO = /hotel|albergo|resort|gasthof|hof\b|alm\b|chalet|residence|camping|agriturismo|ristorant|pizzeri|trattori|osteria|\bbar\b|caff[eè]|bistro|restaurant|catering|ristorazione|\bmensa|\bspa\b|wellness|terme|rifugio|b&b|ostello|villaggio turistico|\blido\b|\brsa\b|casa di riposo|residenza (sanitaria|per anziani)|cooperativa sociale|coop\.? sociale|anziani/i;
+  const turismo = x => PROFILI_TURISMO.includes(x.sector) || NOMI_TURISMO.test(String(x.name || ''));
 
   // ---------- Struttura: menu a sinistra, contenuto a destra ----------
   document.body.classList.add('rs');
   const side = document.createElement('aside');
   side.className = 'rs-side';
   const voci = [
-    ['oggi', 'ti-phone', 'Oggi'], ['aziende', 'ti-building', 'Aziende'], ['verificare', 'ti-alert-triangle', 'Da verificare'],
+    ['oggi', 'ti-phone', 'Oggi'], ['aziende', 'ti-building', 'Aziende'], ['turismo', 'ti-tools-kitchen-2', 'Turismo e assistenza'],
+    ['verificare', 'ti-alert-triangle', 'Da verificare'], ['archivio', 'ti-archive', 'Archivio'],
     ['agendaPanel', 'ti-calendar', 'Agenda'], ['joePanel', 'ti-mail', 'Email'], ['activity', 'ti-list-check', 'Attività'],
     ['team', 'ti-users', 'Team'], ['financePanel', 'ti-coin-euro', 'Economia'],
   ];
@@ -463,11 +470,11 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     const g = oggi();
     if (elencoOggi?.giorno === g) return elencoOggi;
     const salvato = await window.radarCloud?.leggiDocumento?.('chiamate_oggi');
-    const validi = new Set(data.map(x => String(x.id)));
+    const validi = new Set(data.filter(x => !archiviata(x)).map(x => String(x.id)));
     if (!data.length) return { giorno: g, ids: [] };  // dati non ancora caricati: non decido niente
     if (salvato?.giorno === g && (salvato.ids || []).some(id => validi.has(String(id)))) { elencoOggi = salvato; return elencoOggi; }
     // Nuovo giorno: JOE sceglie le aziende migliori non ancora lavorate.
-    const candidati = data.filter(x => attiva(x) && x.status === 'new' && !daVerificare(x) && String(x.source || '').startsWith('JOE'))
+    const candidati = data.filter(x => attiva(x) && !archiviata(x) && !turismo(x) && x.status === 'new' && !daVerificare(x) && String(x.source || '').startsWith('JOE'))
       .sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || String(a.name).localeCompare(String(b.name)));
     elencoOggi = { giorno: g, ids: candidati.slice(0, QUANTE_AL_GIORNO).map(x => x.id) };
     await window.radarCloud?.scriviDocumento?.('chiamate_oggi', elencoOggi);
@@ -552,7 +559,13 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   const pager = document.createElement('div');
   pager.className = 'rs-pager';
   companies.querySelector('.tablewrap')?.insertAdjacentElement('afterend', pager);
-  let pagina = 0, soloVerificare = false;
+  let pagina = 0, vista = 'aziende';
+  const nellaVista = {
+    aziende: x => !archiviata(x) && !turismo(x),
+    turismo: x => !archiviata(x) && turismo(x),
+    verificare: x => !archiviata(x) && daVerificare(x),
+    archivio: x => archiviata(x),
+  };
   const mioNome = () => io || TEAM.find(t => String($('radarUtente')?.textContent || '').toLowerCase().includes(t.toLowerCase())) || '';
   barra.addEventListener('change', () => { pagina = 0; impagina(); });
   pager.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; pagina = Number(b.dataset.p); impagina(); companies.scrollIntoView(); });
@@ -570,7 +583,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     const reg = $('rsRegione').value, cat = $('rsCategoria').value, mie = $('rsMie').checked, io = mioNome();
     const ok = righe.filter(tr => {
       const x = data.find(z => String(z.id) === tr.dataset.id); if (!x) return false;
-      return (!reg || x.region === reg) && (!cat || x.sector === cat) && (!mie || x.owner === io) && (!soloVerificare || daVerificare(x));
+      return (!reg || x.region === reg) && (!cat || x.sector === cat) && (!mie || x.owner === io) && nellaVista[vista](x);
     });
     righe.forEach(tr => tr.hidden = true);
     const pagine = Math.max(1, Math.ceil(ok.length / 20));
@@ -578,8 +591,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     ok.slice(pagina * 20, pagina * 20 + 20).forEach(tr => tr.hidden = false);
     pager.innerHTML = ok.length > 20 ? `<span>${ok.length} aziende · pagina ${pagina + 1} di ${pagine}</span><button type="button" data-p="${pagina - 1}" ${pagina ? '' : 'disabled'}>‹ Indietro</button><button type="button" data-p="${pagina + 1}" ${pagina < pagine - 1 ? '' : 'disabled'}>Avanti ›</button>` : `<span>${ok.length} aziende</span>`;
     const n = (k, v) => { const b = side.querySelector(`[data-n="${k}"]`); if (b) b.textContent = v || ''; };
-    n('verificare', data.filter(x => daVerificare(x) && attiva(x)).length);
-    n('aziende', data.filter(attiva).length);
+    for (const k of Object.keys(nellaVista)) n(k, data.filter(x => nellaVista[k](x) && (k === 'archivio' || attiva(x))).length);
   }
 
   // ---------- Chi sei: serve per assegnare le aziende caricate ----------
@@ -655,6 +667,17 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   });
 
   // ---------- Approvazione ufficiale delle email ----------
+  function riporta() {
+    const x = data.find(a => a.id === selected); const det = $('detail');
+    if (!x || !det || det.querySelector('.rs-riporta')) return;
+    if (!archiviata(x)) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn secondary rs-riporta';
+    b.innerHTML = '<i class="ti ti-archive-off" aria-hidden="true"></i> Riporta in lista';
+    b.onclick = () => { delete x.archivio; delete x.archiviataIl; save(); log(`Tolta dall'archivio: ${x.name}`); render(); };
+    det.prepend(b);
+  }
+
   function approvazioni() {
     const x = data.find(a => a.id === selected); const det = $('detail');
     const copia = $('copyDraft'); if (!x || !copia || det.querySelector('.rs-appr')) return;
@@ -693,14 +716,14 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   window.radarPage = function (id) {
     let voce = id;
     if (id === 'home' || id === 'oggi') { voce = 'oggi'; vaiOriginale('home'); }
-    else if (id === 'aziende' || id === 'verificare') { vaiOriginale('companiesSection'); }
-    else { vaiOriginale(id); if (id === 'companiesSection' || id === 'company') voce = soloVerificare ? 'verificare' : 'aziende'; }
-    if (id === 'aziende' || id === 'verificare') { soloVerificare = id === 'verificare'; pagina = 0; $('rsRegione').value = ''; $('rsCategoria').value = ''; $('rsMie').checked = false; }
+    else if (id in nellaVista) { vaiOriginale('companiesSection'); }
+    else { vaiOriginale(id); if (id === 'companiesSection' || id === 'company') voce = vista; }
+    if (id in nellaVista) { vista = id; pagina = 0; $('rsRegione').value = ''; $('rsCategoria').value = ''; $('rsMie').checked = false; }
     voceAttiva = voce;
     pOggi.hidden = voce !== 'oggi';
     main.querySelector('[aria-label="Riepilogo commerciale"]')?.classList.toggle('rs-hide', true);
-    if (titolo) titolo.textContent = { oggi: 'Buongiorno', aziende: 'Aziende', verificare: 'Da verificare' }[voce] || side.querySelector(`[data-voce="${voce}"] span`)?.textContent || 'RADAR';
-    if (sottotitolo) sottotitolo.textContent = { oggi: 'Le aziende scelte per oggi e le chiamate da fare.', aziende: 'Tutte le aziende in RADAR, 20 per pagina.', verificare: 'Aziende su cui JOE ha un dubbio: controllatele e decidete voi.' }[voce] || '';
+    if (titolo) titolo.textContent = { oggi: 'Buongiorno', aziende: 'Aziende', turismo: 'Turismo e assistenza', verificare: 'Da verificare', archivio: 'Archivio' }[voce] || side.querySelector(`[data-voce="${voce}"] span`)?.textContent || 'RADAR';
+    if (sottotitolo) sottotitolo.textContent = { oggi: 'Le aziende scelte per oggi e le chiamate da fare.', aziende: 'Le aziende da lavorare, 20 per pagina. Ristorazione, hotel e OSS sono nella loro scheda.', turismo: 'Ristorazione, hotel, OSS e assistenza: tenute a parte, non scartate.', verificare: 'Aziende su cui JOE ha un dubbio: controllatele e decidete voi.', archivio: 'Le aziende trovate prima del 9 dicembre 2026. Restano qui per riconoscere i doppioni: se una vi interessa, apritela e premete "Riporta in lista".' }[voce] || '';
     side.querySelectorAll('[data-voce]').forEach(b => b.classList.toggle('on', b.dataset.voce === voce));
     if (voce === 'oggi') disegnaOggi();
     impagina();
@@ -711,7 +734,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   // Ogni volta che RADAR ridisegna (salvataggi, colleghi), aggiorno anche le parti nuove.
   const renderOriginale = window.render;
   window.render = render = function () {
-    renderOriginale(); riempiFiltri(); impagina(); approvazioni();
+    renderOriginale(); riempiFiltri(); impagina(); approvazioni(); riporta();
     if (data.length && !identitaChiesta) identita();
     if (voceAttiva === 'oggi' && !pOggi.hidden) disegnaOggi();
   };
