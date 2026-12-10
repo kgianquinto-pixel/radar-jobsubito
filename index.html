@@ -455,7 +455,7 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
 .rs-task{font:inherit;font-size:12.5px;text-align:left;background:#eef5fb;border:0;border-radius:8px;padding:4px 8px;color:#1f4f7a;cursor:pointer;max-width:170px}
 .rs-task.tardi{background:#fde8e8;color:#a33333}
 .rs-indietro{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px}
-.rs-griglia{display:grid;grid-template-columns:290px minmax(0,1fr) 280px;gap:14px;align-items:start}
+.rs-griglia{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}
 .rs-box{background:#fff;border:1px solid #e1e9f0;border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .rs-box h3{margin:0 0 10px;font-size:15px;color:#102b4a;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rs-testata h2{margin:0 0 4px;font-size:21px;color:#102b4a}
@@ -488,6 +488,21 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
 .rs-dettagli summary{cursor:pointer;font-weight:700;color:#102b4a;padding:4px 0}
 .rs-check{display:flex!important;gap:8px;align-items:center}.rs-check input{width:auto!important;display:inline!important;margin:0!important}
 @media (max-width:1100px){.rs-griglia{grid-template-columns:1fr}}
+
+/* ---------- RADAR 30: scheda a due colonne, testo degli annunci, Non idonea ---------- */
+.rs-box h3 small{font-weight:500;font-size:12px;color:#5c7389;margin-right:auto;margin-left:6px}
+.rs-dettagli h3{justify-content:flex-start}
+.rs-sotto{margin-top:12px;font-size:13px}
+.rs-ann{border:1px solid #e6edf3;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.rs-ann-testa{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.rs-ann-testa b{display:block;color:#102b4a;font-size:14px}.rs-ann-testa small{display:block;color:#5c7389;font-size:12px}
+.rs-ann-azioni{display:flex;gap:6px;flex-wrap:wrap}.rs-ann-azioni a.rs-mini{text-decoration:none}
+.rs-ann-testo{margin-top:8px}
+.rs-ann-testo summary{cursor:pointer;font-size:12.5px;color:#36506a}
+.rs-ann-testo p{white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#26405a;background:#f7fafc;border-radius:8px;padding:10px 12px;margin:6px 0 0;max-height:260px;overflow:auto}
+.rs-ann-vuoto{font-size:12.5px;margin:6px 0 0}
+.rs-crm select.rs-assegnata{background:#e1f5ee;color:#0f6e56;border-color:#9fd8c3}
+p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
 </style><script>
 /* RADAR 29 · Dashboard, CRM a tabella e scheda azienda a tre colonne (sul modello di HubSpot).
    Schema di Katia del 10 dicembre 2026. I dati restano gli stessi di RADAR 27/28: niente si perde. */
@@ -626,7 +641,7 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
     oggi: 'Le aziende da chiamare oggi: le 20 scelte da JOE, quelle caricate da LinkedIn e i richiami in scadenza.',
     aziende: 'Tutte le aziende assegnate a qualcuno. Un\'azienda entra qui quando qualcuno se la prende.',
     turismo: 'Ristorazione, hotel, OSS e assistenza: tenute a parte, non scartate.',
-    archivio: 'Aziende messe da parte: quelle trovate prima del 9 dicembre 2026, quelle troppo grandi (oltre 50 dipendenti) e quelle non lavorate per 15 giorni. Restano qui per riconoscere i doppioni.',
+    archivio: 'Aziende messe da parte: quelle trovate prima del 9 dicembre 2026, quelle troppo grandi (oltre 50 dipendenti), quelle segnate "Non idonea" e quelle non lavorate per 15 giorni. Restano qui per riconoscere i doppioni.',
   };
   const inAziende = x => !archiviata(x) && !turismo(x) && assegnata(x);
   const inTurismo = x => !archiviata(x) && turismo(x);
@@ -660,9 +675,23 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
 
   // ---------- Celle della tabella ----------
   const trovataDa = x => daLinkedin(x) ? `LinkedIn · ${esc(x.addedBy || String(x.source).split('·')[1] || '')}` : String(x.source || '').startsWith('JOE') ? 'JOE' : esc(x.source || '—');
+  const MOTIVI_NON_IDONEA = ['Troppo grande (oltre 50 dipendenti)', 'Agenzia o concorrente', 'Ente pubblico', 'Profilo non nostro', 'Doppione', 'Altro'];
   function cellaRicerca(x) {
-    if (assegnata(x)) return '<span class="chip ok">Assegnata</span>';
-    return `<select data-campo="ricerca" aria-label="Stato ricerca"><option value="da_assegnare">Da assegnare</option><option value="da_verificare" ${daVerificare(x) ? 'selected' : ''}>Da verificare</option></select>`;
+    if (x.nonIdonea) return `<span class="chip no" title="${esc(x.nonIdoneaNota || '')}">Non idonea · ${esc(x.nonIdonea)}</span>`;
+    if (archiviata(x)) return '<span class="chip">Archiviata</span>';
+    const primo = assegnata(x) ? '<option value="assegnata">Assegnata</option>'
+      : `<option value="da_assegnare">Da assegnare</option><option value="da_verificare" ${daVerificare(x) ? 'selected' : ''}>Da verificare</option>`;
+    return `<select data-campo="ricerca" class="${assegnata(x) ? 'rs-assegnata' : ''}" aria-label="Stato ricerca">${primo}<option value="non_idonea">Non idonea</option></select>`;
+  }
+  function apriNonIdonea(x) {
+    finestra('<i class="ti ti-ban"></i> Non idonea', `<p class="muted">${esc(x.name)} andrà in Archivio con il motivo. Potrete riportarla in lista dalla sua scheda.</p>
+      <label>Motivo<select name="motivo" required><option value="">Scegli…</option>${MOTIVI_NON_IDONEA.map(m => `<option>${m}</option>`).join('')}</select></label>
+      <label>Nota <small>(facoltativa)</small><input name="nota" maxlength="200" placeholder="Es. 120 dipendenti secondo il loro sito"></label>`, 'Sposta in Archivio', f => {
+        if (!f.motivo) return 'Scegli il motivo.';
+        if (f.motivo === 'Altro' && !f.nota) return 'Con "Altro" scrivi il motivo nella nota.';
+        x.nonIdonea = f.motivo; x.nonIdoneaNota = f.nota; x.archivio = true; x.archiviataIl = adesso();
+        attivita(x, 'stato', `Non idonea: ${f.motivo}${f.nota ? ' · ' + f.nota : ''}`);
+      });
   }
   const cellaChi = x => `<select data-campo="owner" aria-label="Assegnata a"><option value="Da assegnare">Da assegnare</option>${TEAM.map(t => `<option ${x.owner === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   const cellaStato = x => `<select data-campo="stato" class="st-${stato(x)}" aria-label="Stato trattativa">${STATI.map(([k, v]) => `<option value="${k}" ${stato(x) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
@@ -741,6 +770,8 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
       if (assegnata(x)) { if (!x.stage || x.stage === 'new') x.stage = 'assigned'; attivita(x, 'assegnazione', `Assegnata a ${x.owner}`); }
       else attivita(x, 'assegnazione', 'Tolta l\'assegnazione');
     }
+    if (campo === 'ricerca' && e.target.value === 'non_idonea') { render(); apriNonIdonea(x); return; }
+    if (campo === 'ricerca' && e.target.value === 'assegnata') return;
     if (campo === 'ricerca') { x.joeClassificazione = e.target.value === 'da_verificare' ? 'Da verificare' : 'Valido'; attivita(x, 'stato', e.target.value === 'da_verificare' ? 'Segnata da verificare' : 'Verificata: da assegnare'); }
     if (campo === 'stato') {
       const v = e.target.value;
@@ -815,60 +846,106 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
     if (x.nextAction && !x.actionDone) parti.push(`Prossimo task: ${esc(x.nextAction)}${x.nextActionDate ? ' il ' + dataIt(x.nextActionDate) : ''}.`);
     return parti.join(' ');
   }
+  // Annunci della scheda: ognuno ha una chiave "commessa-annuncio" per salvarci il testo.
+  function annunciDi(x) {
+    const l = [];
+    (x.commesse || []).forEach((c, ci) => (c.ads || []).forEach((a, ai) => l.push({ role: c.role, ...a, chiave: `${ci}-${ai}` })));
+    if (!l.length && x.url) l.push({ role: ruoli(x)[0] || '', url: x.url, source: x.source, chiave: 'url' });
+    return l;
+  }
+  function annuncioDaChiave(x, k) {
+    if (k === 'url') {   // vecchia scheda con solo il link: lo trasformo in un annuncio vero
+      const c = { role: ruoli(x)[0] || 'Annuncio', ads: [{ url: x.url, source: x.source, date: String(x.createdAt || '').slice(0, 10) }] };
+      (x.commesse = x.commesse || []).push(c); return c.ads[0];
+    }
+    const [ci, ai] = k.split('-').map(Number);
+    return x.commesse?.[ci]?.ads?.[ai];
+  }
+  function apriTestoAnnuncio(x, k) {
+    const a = annunciDi(x).find(z => z.chiave === k); if (!a) return;
+    const completo = a.testoCompleto || (!String(a.source || '').startsWith('JOE') && a.text);
+    finestra('<i class="ti ti-clipboard-text"></i> Testo dell\'annuncio', `<p class="muted">${esc(a.role || '')}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">apri l'annuncio</a>` : ''}. Copiate tutto il testo dell'annuncio e incollatelo qui.</p>
+      <label>Testo<textarea name="testo" rows="12" required>${completo ? esc(a.text) : ''}</textarea></label>`, 'Salva testo', f => {
+        if (!f.testo) return 'Incolla il testo dell\'annuncio.';
+        const ad = annuncioDaChiave(x, k); if (!ad) return 'Annuncio non trovato: ricaricate la pagina.';
+        ad.text = f.testo; ad.testoCompleto = true; ad.testoDa = mioNome() || ''; ad.testoIl = adesso();
+        attivita(x, 'nota', `Salvato il testo dell'annuncio: ${a.role || ''}`);
+      });
+  }
+  function apriNuovoAnnuncio(x) {
+    finestra('<i class="ti ti-file-plus"></i> Nuovo annuncio', `<label>Ruolo cercato *<input name="role" required maxlength="120" placeholder="Es. Impiegata amministrativa"></label>
+      <div class="rs-due"><label>Fonte<select name="fonte"><option>LinkedIn</option><option>Indeed</option><option>InfoJobs</option><option>Sito dell'azienda</option><option>Altro</option></select></label>
+      <label>Link <small>(se c'è)</small><input name="url" type="url" placeholder="https://..."></label></div>
+      <label>Testo dell'annuncio <small>(copia e incolla)</small><textarea name="testo" rows="8"></textarea></label>`, 'Aggiungi', f => {
+        if (!f.role) return 'Scrivi il ruolo.';
+        if (!f.url && !f.testo) return 'Metti almeno il link o il testo.';
+        const commesse = x.commesse = x.commesse || [];
+        const c = commesse.find(z => z.role === f.role) || (commesse.push({ role: f.role, ads: [] }), commesse[commesse.length - 1]);
+        (c.ads = c.ads || []).push({ url: f.url.split('?')[0], source: f.fonte, text: f.testo, testoCompleto: !!f.testo, testoDa: f.testo ? mioNome() : '', testoIl: f.testo ? adesso() : '', date: oggi(), savedAt: adesso() });
+        if (!ruoli(x).includes(f.role)) x.role = [x.role, f.role].filter(Boolean).join('; ');
+        attivita(x, 'nota', `Nuovo annuncio (${f.fonte}): ${f.role}`);
+      });
+  }
   function disegnaScheda() {
     const x = data.find(a => a.id === selected);
     if (!x) { pScheda.innerHTML = '<p class="rs-vuoto">Seleziona un\'azienda.</p>'; return; }
     const sito = x.website ? (/^https?:/i.test(x.website) ? x.website : 'https://' + x.website) : '';
     const cr = cronologia(x), ultima = cr.find(e => e.titolo !== 'Entrata in RADAR');
     const contatti = (x.contacts || []).filter(c => c && (c.name || c.email || c.phone));
-    const annunci = [];
-    (x.commesse || []).forEach(c => (c.ads || []).forEach(a => annunci.push({ role: c.role, ...a })));
-    if (!annunci.length && x.url) annunci.push({ role: ruoli(x)[0] || '', url: x.url, source: x.source });
-    const tieni = pScheda.querySelector('#rsDettagli')?.open;
+    const annunci = annunciDi(x);
     pScheda.innerHTML = `<button type="button" class="btn secondary rs-indietro" data-indietro><i class="ti ti-arrow-left" aria-hidden="true"></i> Torna a ${esc(NOMI_VOCI[daDove] || 'Oggi')}</button>
       <div class="rs-griglia">
       <aside class="rs-col sx">
         <div class="rs-box rs-testata"><h2>${esc(x.name)}</h2>
           ${sito ? `<a href="${esc(sito)}" target="_blank" rel="noopener">${esc(x.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} <i class="ti ti-external-link" aria-hidden="true"></i></a>` : '<span class="muted">Sito da completare</span>'}
           <div class="rs-azioni-rapide">${[['nota', 'ti-notes', 'Nota'], ['email', 'ti-mail', 'Email'], ['chiamata', 'ti-phone', 'Chiamata'], ['task', 'ti-checkbox', 'Task'], ['riunione', 'ti-calendar-event', 'Riunione']].map(([k, i, l]) => `<button type="button" data-rapida="${k}"><i class="ti ${i}" aria-hidden="true"></i><span>${l}</span></button>`).join('')}</div>
+          ${x.nonIdonea ? `<p class="rs-dim no"><i class="ti ti-ban" aria-hidden="true"></i> Non idonea: ${esc(x.nonIdonea)}${x.nonIdoneaNota ? ' · ' + esc(x.nonIdoneaNota) : ''}</p>` : ''}
           ${archiviata(x) ? '<button type="button" class="btn secondary rs-riporta" data-riporta><i class="ti ti-archive-off" aria-hidden="true"></i> Riporta in lista</button>' : ''}
         </div>
         <div class="rs-box"><h3>Informazioni sull'azienda</h3>
+          <label>Stato ricerca${cellaRicerca(x)}</label>
           <label>Assegnata a${cellaChi(x)}</label><label>Stato trattativa${cellaStato(x)}</label>
           ${CAMPI.map(c => campo(c, x)).join('')}
           <div class="rs-ro"><span>Dipendenti</span><b>${esc(x.dimensioneTesto && x.dimensione !== 'sconosciuta' ? x.dimensioneTesto : x.dipendentiLinkedin ? x.dipendentiLinkedin + ' (LinkedIn)' : 'Da completare')}</b></div>
           <div class="rs-ro"><span>Fatturato</span><b>${x.fatturato ? esc((x.fatturato / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' mln €' + (x.fatturatoAnno ? ' (' + x.fatturatoAnno + ')' : '')) : '—'}</b></div>
           <div class="rs-ro"><span>Trovata da</span><b>${trovataDa(x)}</b></div>
           <button type="button" class="btn mint" data-salva-dati>Salva dati</button><span class="rs-salvato" aria-live="polite"></span>
+          ${dimensioneRiga(x) || anagraficaSolo(x) ? `<div class="rs-sotto">${dimensioneRiga(x)}${anagraficaSolo(x)}</div>` : ''}
         </div>
+        <div class="rs-box rs-referenti"><h3>Referenti (${contatti.length}) <button type="button" class="rs-mini" data-rapida="referente">+ Aggiungi</button></h3>
+          ${contatti.length ? contatti.map(c => `<div class="rs-ref"><b>${esc(c.name || 'Referente')}</b>${c.role ? `<small>${esc(c.role)}</small>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.phone ? `<a href="tel:${esc(String(c.phone).replace(/\s/g, ''))}">${esc(c.phone)}</a>` : ''}</div>`).join('') : '<p class="muted">Nessun referente. Aggiungete la persona con cui parlate (es. responsabile HR).</p>'}</div>
       </aside>
       <section class="rs-col centro">
         <div class="rs-box"><h3>Dati in evidenza</h3><div class="rs-evidenza">
           <div><span>Data di creazione</span><b>${esc(oraIt(x.createdAt) || '—')}</b></div>
           <div><span>Stato trattativa</span><b>${NOME_STATO[stato(x)]}</b></div>
           <div><span>Ultima attività</span><b>${esc(ultima ? oraIt(ultima.il) : '—')}</b></div></div></div>
+        <div class="rs-box"><h3>Riepilogo</h3><p class="rs-riep">${riepilogo(x)}</p></div>
+        <div class="rs-box rs-annunci"><h3>Annunci (${annunci.length}) <button type="button" class="rs-mini" data-annuncio-nuovo>+ Aggiungi annuncio</button></h3>
+          ${annunci.length ? annunci.map(a => {
+            const completo = a.testoCompleto || (!String(a.source || '').startsWith('JOE') && a.text);
+            return `<div class="rs-ann" data-ann="${a.chiave}"><div class="rs-ann-testa"><div><b>${esc(a.role || 'Annuncio')}</b><small>${esc(a.source || '')}${a.date ? ' · ' + esc(dataIt(a.date)) : ''}</small></div>
+              <div class="rs-ann-azioni">${a.url ? `<a class="rs-mini" href="${esc(a.url)}" target="_blank" rel="noopener">Apri link</a>` : ''}<button type="button" class="rs-mini" data-incolla>${a.text ? (completo ? 'Modifica testo' : 'Incolla testo completo') : 'Incolla testo'}</button></div></div>
+              ${a.text ? `<details class="rs-ann-testo" open><summary>${completo ? 'Testo dell\'annuncio salvato' + (a.testoDa ? ' da ' + esc(a.testoDa) : '') + (a.testoIl ? ' il ' + esc(dataIt(a.testoIl)) : '') : 'Estratto (dal sito di ricerca, non è il testo completo)'}</summary><p>${esc(a.text)}</p></details>` : '<p class="muted rs-ann-vuoto">Testo non salvato: copiatelo dall\'annuncio, così resta anche se lo tolgono.</p>'}
+            </div>`;
+          }).join('') : '<p class="muted">Nessun annuncio salvato.</p>'}</div>
         <div class="rs-box"><h3>Attività recenti</h3><ul class="rs-cron">${cr.map(e => `<li><i class="ti ${e.icona}" aria-hidden="true"></i><div><b>${esc(e.titolo)}</b>${e.da ? ` <small>· ${esc(e.da)}</small>` : ''}<time>${esc(oraIt(e.il))}</time>${e.testo ? `<p>${esc(e.testo)}</p>` : ''}</div></li>`).join('')}</ul>
           ${x.notes ? `<details class="rs-note"><summary>Note della scheda</summary><p>${esc(x.notes)}</p></details>` : ''}</div>
-      </section>
-      <aside class="rs-col dx">
-        <div class="rs-box"><h3>Riepilogo</h3><p class="rs-riep">${riepilogo(x)}</p></div>
-        <div class="rs-box"><h3>Referenti (${contatti.length}) <button type="button" class="rs-mini" data-rapida="referente">+ Aggiungi</button></h3>
-          ${contatti.length ? contatti.map(c => `<div class="rs-ref"><b>${esc(c.name || 'Referente')}</b>${c.role ? `<small>${esc(c.role)}</small>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.phone ? `<a href="tel:${esc(String(c.phone).replace(/\s/g, ''))}">${esc(c.phone)}</a>` : ''}</div>`).join('') : '<p class="muted">Nessun referente.</p>'}</div>
-        <div class="rs-box"><h3>Annunci (${annunci.length})</h3>${annunci.length ? annunci.slice(0, 8).map(a => `<div class="rs-ref"><b>${esc(a.role || 'Annuncio')}</b><small>${esc(a.source || '')}${a.date ? ' · ' + esc(dataIt(a.date)) : ''}</small>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">Apri annuncio</a>` : ''}</div>`).join('') : '<p class="muted">Nessun annuncio salvato.</p>'}</div>
-        ${dimensioneRiga(x) || anagraficaSolo(x) ? `<div class="rs-box">${dimensioneRiga(x)}${anagraficaSolo(x)}</div>` : ''}
-      </aside></div>
-      <details class="rs-dettagli" id="rsDettagli" ${tieni ? 'open' : ''}><summary>Scheda completa: email da approvare, referenti, gestione commerciale</summary><div class="rs-vecchia"></div></details>`;
+        <div class="rs-box rs-dettagli" id="rsDettagli"><h3>Scheda completa <small>email da approvare, referenti, gestione commerciale</small></h3><div class="rs-vecchia"></div></div>
+      </section></div>`;
     if (vecchiaScheda) pScheda.querySelector('.rs-vecchia').append(vecchiaScheda);
     [...(vecchiaScheda?.querySelectorAll('button') || [])].forEach(b => { if (/Torna alle aziende/.test(b.textContent)) b.classList.add('rs-hide'); });
   }
   pScheda.addEventListener('click', e => {
     const x = data.find(a => a.id === selected); if (!x) return;
     if (e.target.closest('[data-indietro]')) { radarPage(daDove); return; }
-    if (e.target.closest('[data-riporta]')) { delete x.archivio; delete x.archiviataIl; attivita(x, 'stato', 'Tolta dall\'archivio'); save(); render(); return; }
+    if (e.target.closest('[data-riporta]')) { delete x.archivio; delete x.archiviataIl; delete x.nonIdonea; delete x.nonIdoneaNota; attivita(x, 'stato', 'Tolta dall\'archivio'); save(); render(); return; }
     if (e.target.closest('[data-salva-dati]')) {
       pScheda.querySelectorAll('[data-k]').forEach(el => { x[el.dataset.k] = el.value.trim(); });
       save(); render(); const s = pScheda.querySelector('.rs-salvato'); if (s) s.textContent = 'Salvato.'; return;
     }
+    if (e.target.closest('[data-annuncio-nuovo]')) return apriNuovoAnnuncio(x);
+    const inc = e.target.closest('[data-incolla]'); if (inc) return apriTestoAnnuncio(x, inc.closest('[data-ann]').dataset.ann);
     const r = e.target.closest('[data-rapida]'); if (!r) return;
     const k = r.dataset.rapida;
     if (k === 'nota') return apriNota(x);
@@ -877,7 +954,7 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
     if (k === 'chiamata') return apriChiamata(x);
     if (k === 'referente') return apriReferente(x);
     if (k === 'email') {
-      const d = $('rsDettagli'); d.open = true;
+      const d = $('rsDettagli');
       [...pScheda.querySelectorAll('.rs-vecchia [data-tab]')].find(b => /^\s*Email\s*$/.test(b.textContent))?.click();
       setTimeout(() => ($('editDraft') || d).scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     }
@@ -887,6 +964,12 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
     const c = e.target.dataset.campo; if (!c) return;
     if (c === 'owner') { x.owner = e.target.value; if (assegnata(x) && (!x.stage || x.stage === 'new')) x.stage = 'assigned'; attivita(x, 'assegnazione', assegnata(x) ? `Assegnata a ${x.owner}` : 'Tolta l\'assegnazione'); }
     if (c === 'stato') cambiaStato(x, e.target.value);
+    if (c === 'ricerca') {
+      if (e.target.value === 'non_idonea') { render(); apriNonIdonea(x); return; }
+      if (e.target.value === 'assegnata') return;
+      x.joeClassificazione = e.target.value === 'da_verificare' ? 'Da verificare' : 'Valido';
+      attivita(x, 'stato', e.target.value === 'da_verificare' ? 'Segnata da verificare' : 'Verificata: da assegnare');
+    }
     save(); render();
   });
 
@@ -993,6 +1076,7 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
     <label>Link dell'annuncio su LinkedIn *<input name="url" type="url" required placeholder="https://www.linkedin.com/jobs/view/..."></label>
     <label>Nome dell'azienda *<input name="name" required maxlength="120" placeholder="Rossi Logistica Srl"></label>
     <label>Ruolo cercato * <small>(il titolo dell'annuncio)</small><input name="role" required maxlength="120" placeholder="Magazziniere"></label>
+    <label>Testo dell'annuncio <small>(facoltativo, ma consigliato: copiatelo e incollatelo, così resta anche se tolgono l'annuncio)</small><textarea name="testo" rows="4"></textarea></label>
     <details class="rs-facoltativi"><summary>Altri dati (facoltativi)</summary>
     <div class="rs-due"><label>Profilo<select name="sector"><option value="">Lo deduce JOE</option>${PROFILI.map(p => `<option>${p}</option>`).join('')}</select></label></div>
     <div class="rs-due"><label>Città<input name="location" maxlength="80" placeholder="Torino"></label>
@@ -1020,7 +1104,7 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
     if (['51-200', '201-500', 'oltre 500'].includes(f.dipendenti) &&
         !confirm(`${f.name} ha ${f.dipendenti} dipendenti: Jobsubito lavora con aziende fino a ${DIPENDENTI_MAX}. La carico comunque?`)) return;
     const oggiIso = adesso();
-    const annuncio = { url: f.url.split('?')[0], source: 'LinkedIn', text: f.notes, date: oggiIso.slice(0, 10), savedAt: oggiIso };
+    const annuncio = { url: f.url.split('?')[0], source: 'LinkedIn', text: f.testo, testoCompleto: !!f.testo, testoDa: f.testo ? io : '', testoIl: f.testo ? oggiIso : '', date: oggiIso.slice(0, 10), savedAt: oggiIso };
     const esiste = data.find(x => window.radarCloud.nomeNorm(x.name) === chiave);
     if (esiste) {
       const commesse = esiste.commesse = esiste.commesse || [];
