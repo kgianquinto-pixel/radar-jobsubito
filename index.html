@@ -414,14 +414,91 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
 .rs-facoltativi summary{cursor:pointer;color:#36506a;font-size:13px}
 
 .rs-indietro{display:inline-flex;align-items:center;gap:6px;margin:0 8px 12px 0}
+
+/* ---------- RADAR 29: Dashboard, CRM a tabella, scheda a tre colonne ---------- */
+.rs-gruppo{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7fa3c0;margin:14px 12px 4px;min-height:1px}
+.rs-gruppo:empty{border-top:1px solid #23466b;margin:10px 12px}
+button.rs-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#0f4f7f;cursor:pointer;text-align:left}
+button.rs-link:hover{text-decoration:underline}
+.rs-mini{font:inherit;font-size:12.5px;border:1px solid #cfdce8;background:#fff;color:#1f4f7a;border-radius:8px;padding:4px 9px;cursor:pointer}
+.chip.ok{background:#e1f5ee;color:#0f6e56}.chip.no{background:#fde8e8;color:#a33333}.chip.warn{background:#fff4e0;color:#8a5a00}
+.rs-metriche button{font:inherit;text-align:left;background:#fff;border:1px solid #e1e9f0;border-radius:12px;padding:14px 16px;cursor:pointer}
+.rs-metriche button:hover{border-color:#9cc9e8}
+.rs-metriche button span{display:block;font-size:12.5px;color:#5c7389}.rs-metriche button b{font-size:28px;color:#102b4a}
+.rs-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.rs-op{background:#fff;border:1px solid #e1e9f0;border-radius:14px;padding:14px 16px}
+.rs-op h4{margin:0 0 10px;color:#102b4a;display:flex;gap:6px;align-items:center}
+.rs-op dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.rs-op dl div{background:#f4f8fb;border-radius:10px;padding:8px 10px}
+.rs-op dt{font-size:12px;color:#5c7389}.rs-op dd{margin:0;font-size:22px;font-weight:800;color:#102b4a}
+.rs-op dd small{font-size:11.5px;font-weight:600;color:#5c7389;margin-left:6px}
+.rs-scad{list-style:none;padding:0;margin:0;background:#fff;border:1px solid #e1e9f0;border-radius:12px}
+.rs-scad li{padding:9px 14px;border-bottom:1px solid #eef2f6;font-size:14px}.rs-scad li:last-child{border-bottom:0}
+.rs-riassunto{display:flex;flex-wrap:wrap;gap:6px}
+.rs-chip-filtri{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#5c7389;margin:-4px 0 6px}
+.rs-chip-filtri button{font:inherit;font-size:12.5px;border:1px solid #cfdce8;background:#fff;color:#36506a;border-radius:20px;padding:4px 11px;cursor:pointer}
+.rs-chip-filtri button.on{background:#102b4a;color:#fff;border-color:#102b4a}
+.rs-filtri input[type=search]{flex:1;min-width:200px;padding:7px 10px;border-radius:9px;border:1px solid #cfdce8;font:inherit;font-size:13.5px}
+.rs-tabwrap{overflow-x:auto;background:#fff;border:1px solid #e1e9f0;border-radius:14px}
+table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
+.rs-crm th{text-align:left;font-size:12px;color:#5c7389;font-weight:700;padding:10px 10px;border-bottom:1px solid #e1e9f0;background:#f7fafc;white-space:nowrap}
+.rs-crm td{padding:9px 10px;border-bottom:1px solid #eef2f6;vertical-align:top}
+.rs-crm tr:last-child td{border-bottom:0}
+.rs-crm tr.chiusa td{opacity:.55}
+.rs-crm td.az{min-width:190px}.rs-crm td.az small{display:block;color:#5c7389;font-size:12px;margin:2px 0 3px}
+.rs-crm td.ruolo{max-width:170px}.rs-crm td.ruolo small{color:#8aa0b3}
+.rs-crm select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1px solid #d6e6f3;background:#f7fbfe;color:#1f4f7a;max-width:150px}
+.rs-crm select.st-interessata,.rs-crm select.st-appuntamento,.rs-crm select.st-offerta{background:#e1f5ee;color:#0f6e56;border-color:#9fd8c3}
+.rs-crm select.st-cliente{background:#0f6e56;color:#fff}
+.rs-crm select.st-richiamare{background:#fff4e0;color:#8a5a00;border-color:#f0d29a}
+.rs-crm select.st-non_interessata{background:#f3f3f3;color:#777}
+.rs-task{font:inherit;font-size:12.5px;text-align:left;background:#eef5fb;border:0;border-radius:8px;padding:4px 8px;color:#1f4f7a;cursor:pointer;max-width:170px}
+.rs-task.tardi{background:#fde8e8;color:#a33333}
+.rs-indietro{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px}
+.rs-griglia{display:grid;grid-template-columns:290px minmax(0,1fr) 280px;gap:14px;align-items:start}
+.rs-box{background:#fff;border:1px solid #e1e9f0;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.rs-box h3{margin:0 0 10px;font-size:15px;color:#102b4a;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rs-testata h2{margin:0 0 4px;font-size:21px;color:#102b4a}
+.rs-testata a{color:#1585c2;font-size:13.5px}
+.rs-azioni-rapide{display:flex;gap:6px;margin:14px 0 4px;justify-content:space-between}
+.rs-azioni-rapide button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;font:inherit;font-size:11.5px;color:#36506a;cursor:pointer;padding:0}
+.rs-azioni-rapide button i{font-size:18px;width:38px;height:38px;border-radius:50%;border:1px solid #cfdce8;display:flex;align-items:center;justify-content:center;color:#102b4a;background:#fff}
+.rs-azioni-rapide button:hover i{background:#eef5fb;border-color:#9cc9e8}
+.rs-col.sx label{display:block;font-size:12px;color:#5c7389;margin-top:9px}
+.rs-col.sx input,.rs-col.sx select{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:6px 8px;border:1px solid #dbe6ef;border-radius:8px;font:inherit;font-size:13.5px;color:#102b4a;max-width:none}
+.rs-ro{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:9px;border-top:1px dashed #e6edf3;padding-top:7px}
+.rs-ro span{color:#5c7389}.rs-ro b{color:#102b4a;text-align:right;font-weight:600}
+.rs-col.sx .btn{margin-top:12px;width:100%}
+.rs-salvato{display:block;font-size:12.5px;color:#0f6e56;margin-top:4px;min-height:14px}
+.rs-evidenza{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.rs-evidenza span{display:block;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#5c7389;margin-bottom:4px}
+.rs-evidenza b{color:#102b4a;font-size:14px}
+.rs-cron{list-style:none;margin:0;padding:0}
+.rs-cron li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eef2f6}
+.rs-cron li:last-child{border-bottom:0}
+.rs-cron li>i{font-size:17px;color:#1f4f7a;background:#eef5fb;border-radius:50%;width:30px;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center}
+.rs-cron b{color:#102b4a;font-size:13.5px}.rs-cron small{color:#5c7389}
+.rs-cron time{display:block;font-size:12px;color:#8aa0b3}
+.rs-cron p{margin:4px 0 0;font-size:13.5px;color:#36506a;white-space:pre-wrap}
+.rs-note summary{cursor:pointer;color:#36506a;font-size:13px;margin-top:8px}.rs-note p{font-size:13px;white-space:pre-wrap;color:#36506a}
+.rs-riep{font-size:13.5px;line-height:1.55;color:#36506a;margin:0}
+.rs-ref{border:1px solid #eef2f6;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px}
+.rs-ref b{display:block;color:#102b4a}.rs-ref small{display:block;color:#5c7389}.rs-ref a{display:block;color:#1585c2;word-break:break-all}
+.rs-dettagli{margin-top:6px;background:#fff;border:1px solid #e1e9f0;border-radius:14px;padding:10px 16px}
+.rs-dettagli summary{cursor:pointer;font-weight:700;color:#102b4a;padding:4px 0}
+.rs-check{display:flex!important;gap:8px;align-items:center}.rs-check input{width:auto!important;display:inline!important;margin:0!important}
+@media (max-width:1100px){.rs-griglia{grid-template-columns:1fr}}
 </style><script>
-/* RADAR 28 · menu laterale, pagina "Oggi", elenco aziende a pagine. Solo aspetto: i dati restano gli stessi. */
+/* RADAR 29 · Dashboard, CRM a tabella e scheda azienda a tre colonne (sul modello di HubSpot).
+   Schema di Katia del 10 dicembre 2026. I dati restano gli stessi di RADAR 27/28: niente si perde. */
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TEAM = ['Katia', 'Gianluca', 'Michela', 'Simone'];
   const QUANTE_AL_GIORNO = 20;           // aziende scelte da JOE ogni giorno (decisione del 9 dicembre 2026)
   const LINKEDIN_A_TESTA = 5;            // aziende da caricare da LinkedIn per persona
+  const DIPENDENTI_MAX = 50;             // piccole e medie imprese (decisione del 9 dicembre 2026)
+  const PER_PAGINA = 20;
   const PROFILI = ['Amministrativi e contabili', 'Back office e gestione ordini', 'Segreteria e front office', 'Magazzinieri e logistica',
     'Operai di produzione generici', 'Cuochi, aiuto cuochi e camerieri', 'OSS', 'Customer service', 'Commerciali con fisso',
     'Back office finanziario e assicurativo'];
@@ -430,65 +507,99 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   let io = '', approvatore = false, identitaChiesta = false;
   const daLinkedin = x => String(x.source || '').startsWith('LinkedIn');
   const oggi = () => new Date().toLocaleDateString('sv-SE');
+  const adesso = () => new Date().toISOString();
   const main = document.querySelector('main.wrap');
   const ruoli = x => [...new Set(String(x.role || '').split(/\s*;\s*/).map(r => r.trim()).filter(Boolean))];
-  const giorniFa = d => { const t = Date.parse(d); if (!t) return ''; const g = Math.floor((Date.now() - t) / 864e5); return g <= 0 ? 'annuncio di oggi' : g === 1 ? 'annuncio di ieri' : `annuncio di ${g} giorni fa`; };
+  const dataIt = d => { const t = Date.parse(d); return t ? new Date(t).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''; };
+  const oraIt = d => { const t = Date.parse(d); return t ? new Date(t).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; };
   const attiva = x => !x.discardReason && x.status !== 'closed';
   const daVerificare = x => x.joeClassificazione === 'Da verificare';
-  // Archivio: tutto ciò che c'era prima del 9 dicembre 2026. Non si cancella: serve per i doppioni.
   const archiviata = x => !!x.archivio;
-  // Ristorazione, hotel, OSS e simili: tenute a parte in una scheda dedicata.
+  const assegnata = x => !!x.owner && x.owner !== 'Da assegnare';
+  // Ristorazione, hotel, OSS e simili: tenute a parte. Un hotel che cerca uno dei 4 profili di JOE (es. reception) resta nel CRM.
   const PROFILI_TURISMO = ['Cuochi, aiuto cuochi e camerieri', 'OSS (operatori sociosanitari)', 'OSS'];
   const NOMI_TURISMO = /hotel|albergo|resort|gasthof|hof\b|alm\b|chalet|residence|camping|agriturismo|ristorant|pizzeri|trattori|osteria|\bbar\b|caff[eè]|bistro|restaurant|catering|ristorazione|\bmensa|\bspa\b|wellness|terme|rifugio|b&b|ostello|villaggio turistico|\blido\b|\brsa\b|casa di riposo|residenza (sanitaria|per anziani)|cooperativa sociale|coop\.? sociale|anziani/i;
-  // Un hotel o ristorante che cerca uno dei 4 profili di JOE (es. reception) resta tra le aziende da chiamare.
   const PROFILI_JOE = ['Amministrativi e contabili', 'Segreteria e front office', 'Magazzinieri e logistica', 'Customer service'];
   const turismo = x => PROFILI_TURISMO.includes(x.sector) || (NOMI_TURISMO.test(String(x.name || '')) && !PROFILI_JOE.includes(x.sector));
+  const mioNome = () => io || TEAM.find(t => String($('radarUtente')?.textContent || '').toLowerCase().includes(t.toLowerCase())) || '';
+
+  // ---------- Stato della trattativa (una sola tendina, sopra ai campi di RADAR 27) ----------
+  const STATI = [['da_contattare', 'Da contattare'], ['richiamare', 'Richiamare'], ['interessata', 'Interessata'],
+    ['appuntamento', 'Appuntamento'], ['offerta', 'Offerta inviata'], ['cliente', 'Cliente'], ['non_interessata', 'Non interessata']];
+  const NOME_STATO = Object.fromEntries(STATI);
+  function stato(x) {
+    if (x.stage === 'won') return 'cliente';
+    if (x.status === 'closed' || x.stage === 'lost' || x.discardReason) return 'non_interessata';
+    if (x.stage === 'offer') return 'offerta';
+    if (x.status === 'meeting' || x.stage === 'meeting') return 'appuntamento';
+    if (x.status === 'interested') return 'interessata';
+    if (x.status === 'waiting') return 'richiamare';
+    return 'da_contattare';
+  }
+  const IN_TRATTATIVA = ['interessata', 'appuntamento', 'offerta'];
+  const contattata = x => stato(x) !== 'da_contattare' || (x.chiamate || []).length > 0;
+  const attivita = (x, tipo, testo) => (x.attivita = x.attivita || []).push({ tipo, testo, da: mioNome() || 'RADAR', il: adesso() });
+  function prendi(x) {                                   // chi lavora un'azienda di nessuno, se la prende
+    if (!assegnata(x) && mioNome()) { x.owner = mioNome(); attivita(x, 'assegnazione', `Presa da ${x.owner}`); }
+    if (assegnata(x) && (!x.stage || x.stage === 'new')) x.stage = 'assigned';
+  }
+  function cambiaStato(x, v, { chiamata = false, nota = '' } = {}) {
+    const prima = stato(x);
+    x.discardReason = ''; x.discardedAt = '';
+    if (v === 'da_contattare') { x.status = 'new'; x.stage = assegnata(x) ? 'assigned' : 'new'; }
+    if (v === 'richiamare') { x.status = 'waiting'; x.stage = 'contact'; }
+    if (v === 'interessata') { x.status = 'interested'; x.stage = 'contact'; }
+    if (v === 'appuntamento') { x.status = 'meeting'; x.stage = 'meeting'; }
+    if (v === 'offerta') { x.status = 'interested'; x.stage = 'offer'; }
+    if (v === 'cliente') { x.status = 'interested'; x.stage = 'won'; }
+    if (v === 'non_interessata') { x.status = 'closed'; x.stage = 'lost'; x.discardReason = 'Non interessata'; x.discardedAt = adesso(); }
+    if (v !== 'da_contattare') prendi(x);
+    if (chiamata) (x.chiamate = x.chiamate || []).push({ da: mioNome() || x.owner || '', il: adesso(), esito: NOME_STATO[v], nota });
+    else if (prima !== v) attivita(x, 'stato', `Stato: ${NOME_STATO[v]}${nota ? ' · ' + nota : ''}`);
+  }
 
   // ---------- Struttura: menu a sinistra, contenuto a destra ----------
   document.body.classList.add('rs');
   const side = document.createElement('aside');
   side.className = 'rs-side';
-  const voci = [
-    ['oggi', 'ti-phone', 'Oggi'], ['aziende', 'ti-building', 'Aziende'], ['turismo', 'ti-tools-kitchen-2', 'Turismo e assistenza'],
-    ['verificare', 'ti-alert-triangle', 'Da verificare'], ['archivio', 'ti-archive', 'Archivio'],
-    ['agendaPanel', 'ti-calendar', 'Agenda'], ['joePanel', 'ti-mail', 'Email'], ['activity', 'ti-list-check', 'Attività'],
-    ['team', 'ti-users', 'Team'], ['financePanel', 'ti-coin-euro', 'Economia'],
-  ];
+  const voce = (k, i, l) => `<button type="button" data-voce="${k}"><i class="ti ${i}" aria-hidden="true"></i><span>${l}</span><b class="rs-n" data-n="${k}"></b></button>`;
   side.innerHTML = '<div class="rs-logo">RADAR <small>by Jobsubito</small></div><nav class="rs-menu">' +
-    voci.map(([k, i, l]) => `<button type="button" data-voce="${k}"><i class="ti ${i}" aria-hidden="true"></i><span>${l}</span><b class="rs-n" data-n="${k}"></b></button>`).join('') +
+    voce('dashboard', 'ti-layout-dashboard', 'Dashboard') +
+    '<div class="rs-gruppo">CRM</div>' +
+    voce('oggi', 'ti-phone', 'Oggi') + voce('aziende', 'ti-building', 'Aziende totali') +
+    voce('turismo', 'ti-tools-kitchen-2', 'Turismo e assistenza') + voce('archivio', 'ti-archive', 'Archivio') +
+    '<div class="rs-gruppo"></div>' +
+    voce('agendaPanel', 'ti-calendar', 'Calendario e agenda') + voce('joePanel', 'ti-mail', 'Email') + voce('activity', 'ti-list-check', 'Attività') +
+    voce('team', 'ti-users', 'Team') + voce('financePanel', 'ti-coin-euro', 'Economia') +
     '</nav><div class="rs-foot"></div>';
   document.body.prepend(side);
   const foot = side.querySelector('.rs-foot');
-  // Notifiche, stato del salvataggio e utente scendono in fondo al menu.
   ['.bell-wrap', '#syncStatus', '#radarUtente', '#radarEsci'].forEach(sel => { const el = document.querySelector(sel); if (el) foot.append(el); });
   document.querySelector('header')?.classList.add('rs-hide');
-
-  // Cose che non servono più nella nuova disposizione.
   ['.notice', '.radar-nav'].forEach(sel => document.querySelectorAll(sel).forEach(el => el.classList.add('rs-hide')));
   [...main.querySelectorAll(':scope > button')].forEach(b => { if (/Dashboard/.test(b.textContent)) b.classList.add('rs-hide'); });
   [...document.querySelectorAll('button')].forEach(b => { if (/Importa dati RADAR 27/.test(b.textContent)) b.classList.add('rs-hide'); });
   const intro = main.querySelector('.intro');
   const titolo = intro?.querySelector('h2'), sottotitolo = intro?.querySelector('p');
+  const pannello = (id, cls) => { const s = document.createElement('section'); s.id = id; s.className = cls; s.hidden = true; return s; };
+  const pDash = pannello('rsDash', 'rs-dash'), pTab = pannello('rsTabella', 'rs-tab'), pScheda = pannello('rsScheda', 'rs-scheda');
+  intro.insertAdjacentElement('afterend', pScheda); intro.insertAdjacentElement('afterend', pTab); intro.insertAdjacentElement('afterend', pDash);
+  // La vecchia scheda completa (email, referenti, gestione) resta disponibile in fondo alla nuova.
+  const vecchiaScheda = $('companyDetailPanel');
+  $('companiesSection')?.classList.add('rs-hide');
 
-  // ---------- Pagina "Oggi" ----------
-  const pOggi = document.createElement('section');
-  pOggi.id = 'oggiPanel';
-  pOggi.className = 'rs-oggi';
-  intro.insertAdjacentElement('afterend', pOggi);
-
+  // ---------- Le aziende del giorno (scelte da JOE) ----------
   let elencoOggi = null;
   async function elencoDelGiorno() {
     const g = oggi();
     if (elencoOggi?.giorno === g) return elencoOggi;
+    if (!data.length) return { giorno: g, ids: [] };  // dati non ancora caricati: non decido niente
     const salvato = await window.radarCloud?.leggiDocumento?.('chiamate_oggi');
     const validi = new Set(data.filter(x => !archiviata(x)).map(x => String(x.id)));
-    if (!data.length) return { giorno: g, ids: [] };  // dati non ancora caricati: non decido niente
     if (salvato?.giorno === g && (salvato.ids || []).some(id => validi.has(String(id)))) { elencoOggi = salvato; return elencoOggi; }
-    // Nuovo giorno: JOE sceglie le aziende migliori non ancora lavorate.
-    const candidati = data.filter(x => attiva(x) && !archiviata(x) && !turismo(x) && x.dimensione !== 'grande' && x.status === 'new' && !daVerificare(x) && String(x.source || '').startsWith('JOE'))
+    const candidati = data.filter(x => attiva(x) && !archiviata(x) && !turismo(x) && x.dimensione !== 'grande' && x.status === 'new' && !daVerificare(x) && !assegnata(x) && String(x.source || '').startsWith('JOE'))
       .sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || String(a.name).localeCompare(String(b.name)));
-    // Le 20 del giorno: si gira tra le regioni (una per regione a ogni giro), alternando anche i profili.
-    // L'ordine delle regioni ruota ogni giorno, così non restano fuori sempre le stesse.
+    // Si gira tra le regioni (una per regione a ogni giro), alternando i profili; l'ordine delle regioni ruota ogni giorno.
     const perRegione = new Map();
     candidati.forEach(x => { const k = x.region || ''; if (!perRegione.has(k)) perRegione.set(k, []); perRegione.get(k).push(x); });
     const regioni = [...perRegione.keys()].sort();
@@ -498,7 +609,6 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     while (scelte.length < QUANTE_AL_GIORNO && [...perRegione.values()].some(l => l.length))
       for (const r of ordine) {
         const l = perRegione.get(r); if (!l.length || scelte.length >= QUANTE_AL_GIORNO) continue;
-        // nella regione prendo il profilo finora meno presente (a parità, la più prioritaria)
         let k = 0; l.forEach((x, n) => { if ((usati[x.sector] || 0) < (usati[l[k].sector] || 0)) k = n; });
         const x = l.splice(k, 1)[0]; usati[x.sector] = (usati[x.sector] || 0) + 1; scelte.push(x);
       }
@@ -507,24 +617,334 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     return elencoOggi;
   }
 
-  function scheda(x) {
-    const r = ruoli(x), tel = x.phone || '';
-    const cerca = 'https://www.google.com/search?q=' + encodeURIComponent(`${x.name} ${x.location || x.region || ''} telefono`);
-    const fatto = x.status !== 'new' || !!x.discardReason;
-    const esito = x.discardReason ? x.discardReason : (labels[x.status] || '');
-    return `<article class="rs-card ${fatto ? 'fatto' : ''}" data-id="${esc(x.id)}">
-      <div class="rs-card-top"><div><div class="rs-nome">${esc(x.name)} ${daVerificare(x) ? '<span class="chip warn">Da verificare</span>' : ''}</div>
-      <div class="rs-sub">${esc([x.location, x.region].filter(Boolean).join(' · ') || 'Zona da verificare')} · ${tel ? `<a href="tel:${esc(tel.replace(/\s/g, ''))}">${esc(tel)}</a>` : `<a href="${cerca}" target="_blank" rel="noopener">cerca il telefono</a>`}${x.website ? ` · <a href="${esc(/^https?:/i.test(x.website) ? x.website : 'https://' + x.website)}" target="_blank" rel="noopener">sito</a>` : ''}${/Contatti trovati da JOE/.test(x.notes || '') ? ' <span class="rs-quando">(trovati da JOE: verificate)</span>' : ''}</div></div>
-      <select class="rs-owner" aria-label="Chi chiama">${['Da assegnare', ...TEAM].map(t => `<option ${x.owner === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-      <div class="rs-ruoli">${r.slice(0, 2).map(v => `<span class="chip" title="${esc(v)}">${esc(v)}</span>`).join('')}${r.length > 2 ? `<span class="chip more" title="${esc(r.slice(2).join(' · '))}">+${r.length - 2} altre</span>` : ''}<span class="rs-quando">${esc(giorniFa(x.createdAt))}</span></div>
-      ${anagraficaRiga(x)}
-      ${fatto ? `<div class="rs-esito">Esito: <b>${esc(esito)}</b></div>` : ''}
-      <div class="rs-azioni"><button type="button" data-esito="interested">Interessata</button><button type="button" data-esito="waiting">Richiamare</button><button type="button" data-esito="closed">Non interessata</button><button type="button" data-apri>Apri scheda</button></div>
-    </article>`;
+  // ---------- Viste del CRM ----------
+  let vista = 'dashboard', daDove = 'oggi', pagina = 0, extraOggi = '';
+  let filtri = { q: '', regione: '', profilo: '', chi: '', stato: '', gruppo: '' };
+  const NOMI_VOCI = { dashboard: 'Dashboard', oggi: 'Oggi', aziende: 'Aziende totali', turismo: 'Turismo e assistenza', archivio: 'Archivio' };
+  const SOTTOTITOLI = {
+    dashboard: 'Il riepilogo del lavoro: totali e risultati di ogni operatore.',
+    oggi: 'Le aziende da chiamare oggi: le 20 scelte da JOE, quelle caricate da LinkedIn e i richiami in scadenza.',
+    aziende: 'Tutte le aziende assegnate a qualcuno. Un\'azienda entra qui quando qualcuno se la prende.',
+    turismo: 'Ristorazione, hotel, OSS e assistenza: tenute a parte, non scartate.',
+    archivio: 'Aziende messe da parte: quelle trovate prima del 9 dicembre 2026, quelle troppo grandi (oltre 50 dipendenti) e quelle non lavorate per 15 giorni. Restano qui per riconoscere i doppioni.',
+  };
+  const inAziende = x => !archiviata(x) && !turismo(x) && assegnata(x);
+  const inTurismo = x => !archiviata(x) && turismo(x);
+  const nonAssegnateLibere = x => !archiviata(x) && !turismo(x) && !assegnata(x) && attiva(x);
+  async function righeOggi() {
+    const el = await elencoDelGiorno();
+    const g = oggi();
+    const joe = el.ids.map(id => data.find(x => String(x.id) === String(id))).filter(x => x && !archiviata(x));
+    const linkedin = data.filter(x => daLinkedin(x) && !archiviata(x) && String(x.createdAt || '').startsWith(g));
+    const richiami = data.filter(x => !archiviata(x) && x.nextAction && !x.actionDone && x.nextActionDate && x.nextActionDate <= g && attiva(x));
+    let extra = [];
+    if (extraOggi === 'verificare') extra = data.filter(x => nonAssegnateLibere(x) && daVerificare(x));
+    if (extraOggi === 'altre') extra = data.filter(x => nonAssegnateLibere(x) && !daVerificare(x) && !el.ids.some(id => String(id) === String(x.id)));
+    return [...new Set([...extra, ...linkedin, ...joe, ...richiami])];   // quelle chieste con "Mostra anche" in cima
+  }
+  async function righeVista() {
+    if (vista === 'oggi') return righeOggi();
+    if (vista === 'aziende') return data.filter(inAziende);
+    if (vista === 'turismo') return data.filter(inTurismo);
+    if (vista === 'archivio') return data.filter(archiviata);
+    return [];
+  }
+  function filtra(l) {
+    const q = filtri.q.toLowerCase();
+    return l.filter(x => (!q || [x.name, x.location, x.role, x.sector, x.region].some(v => String(v || '').toLowerCase().includes(q))) &&
+      (!filtri.regione || x.region === filtri.regione) && (!filtri.profilo || x.sector === filtri.profilo) &&
+      (!filtri.chi || (filtri.chi === 'Da assegnare' ? !assegnata(x) : x.owner === filtri.chi)) &&
+      (!filtri.stato || stato(x) === filtri.stato) &&
+      (!filtri.gruppo || (filtri.gruppo === 'contattate' ? contattata(x) : filtri.gruppo === 'trattativa' ? IN_TRATTATIVA.includes(stato(x)) : stato(x) === 'cliente')));
   }
 
-  // Dimensione dell'azienda (dipendenti e fatturato) da aziende.it o da LinkedIn. Limite: 50 dipendenti.
-  const DIPENDENTI_MAX = 50;
+  // ---------- Celle della tabella ----------
+  const trovataDa = x => daLinkedin(x) ? `LinkedIn · ${esc(x.addedBy || String(x.source).split('·')[1] || '')}` : String(x.source || '').startsWith('JOE') ? 'JOE' : esc(x.source || '—');
+  function cellaRicerca(x) {
+    if (assegnata(x)) return '<span class="chip ok">Assegnata</span>';
+    return `<select data-campo="ricerca" aria-label="Stato ricerca"><option value="da_assegnare">Da assegnare</option><option value="da_verificare" ${daVerificare(x) ? 'selected' : ''}>Da verificare</option></select>`;
+  }
+  const cellaChi = x => `<select data-campo="owner" aria-label="Assegnata a"><option value="Da assegnare">Da assegnare</option>${TEAM.map(t => `<option ${x.owner === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  const cellaStato = x => `<select data-campo="stato" class="st-${stato(x)}" aria-label="Stato trattativa">${STATI.map(([k, v]) => `<option value="${k}" ${stato(x) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+  function cellaTask(x) {
+    if (!x.nextAction || x.actionDone) return '<button type="button" class="rs-mini" data-azione="task">+ Task</button>';
+    const tardi = x.nextActionDate && x.nextActionDate < oggi();
+    return `<button type="button" class="rs-task ${tardi ? 'tardi' : ''}" data-azione="task" title="Modifica il task">${esc(x.nextAction)}${x.nextActionDate ? ' · ' + esc(dataIt(x.nextActionDate).slice(0, 5)) : ''}${x.nextActionTime ? ' ' + esc(x.nextActionTime) : ''}</button>`;
+  }
+  function badgeDim(x) {
+    if (x.dimensione === 'grande') return `<span class="chip no" title="${esc(x.dimensioneTesto)}">oltre ${DIPENDENTI_MAX} dip.</span>`;
+    if (x.dimensione === 'piccola') return `<span class="chip ok" title="${esc(x.dimensioneTesto)}">${esc(String(x.dimensioneTesto).replace(/ \(\d{4}\)/, ''))}</span>`;
+    if (x.dipendentiLinkedin) return `<span class="chip">${esc(x.dipendentiLinkedin)} dip.</span>`;
+    return '';
+  }
+  function riga(x) {
+    const r = ruoli(x);
+    return `<tr data-id="${esc(x.id)}" class="${stato(x) === 'non_interessata' ? 'chiusa' : ''}">
+      <td class="az"><button type="button" class="rs-link" data-apri>${esc(x.name)}</button>${daVerificare(x) && !assegnata(x) ? ' <span class="chip warn">?</span>' : ''}
+        <small>${esc([x.location, x.region].filter(Boolean).join(' · ') || 'Città da completare')}</small>${badgeDim(x)}</td>
+      <td>${trovataDa(x)}</td><td>${cellaRicerca(x)}</td><td>${esc(dataIt(x.createdAt))}</td>
+      <td class="ruolo" title="${esc(r.join(' · '))}">${esc(r[0] || '')}${r.length > 1 ? ` <small>+${r.length - 1}</small>` : ''}</td>
+      <td>${cellaChi(x)}</td><td>${cellaStato(x)}</td><td>${cellaTask(x)}</td></tr>`;
+  }
+
+  // ---------- Chiamate per operatore ----------
+  const chiamateDi = (p, soloOggi) => data.reduce((n, x) => n + (x.chiamate || []).filter(c => c.da === p && (!soloOggi || String(c.il).startsWith(oggi()))).length, 0);
+
+  // ---------- Pagina tabella (Oggi, Aziende totali, Turismo, Archivio) ----------
+  async function disegnaTabella() {
+    const tutte = await righeVista(), l = filtra(tutte);
+    const pagine = Math.max(1, Math.ceil(l.length / PER_PAGINA));
+    pagina = Math.min(pagina, pagine - 1);
+    const opz = (vals, sel, primo) => `<option value="">${primo}</option>` + vals.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
+    const regioni = [...new Set(tutte.map(x => x.region).filter(Boolean))].sort();
+    const profili = [...new Set(tutte.map(x => x.sector).filter(Boolean))].sort();
+    let testa = '';
+    if (vista === 'oggi') {
+      const g = oggi();
+      const caricate = data.filter(x => daLinkedin(x) && String(x.createdAt || '').startsWith(g));
+      const persone = [...new Set([mioNome(), ...caricate.map(x => x.addedBy), ...TEAM.filter(p => chiamateDi(p, true))].filter(Boolean))];
+      const nVer = data.filter(x => nonAssegnateLibere(x) && daVerificare(x)).length, nAltre = data.filter(x => nonAssegnateLibere(x) && !daVerificare(x) && !(elencoOggi?.ids || []).some(id => String(id) === String(x.id))).length;
+      testa = `<div class="rs-titolo"><div class="rs-riassunto">${persone.map(p => `<span class="rs-prog">${esc(p)} · ${chiamateDi(p, true)} chiamate oggi · LinkedIn ${caricate.filter(x => x.addedBy === p).length}/${LINKEDIN_A_TESTA}</span>`).join('')}</div>
+        <button type="button" class="btn mint" data-linkedin><i class="ti ti-brand-linkedin" aria-hidden="true"></i> Aggiungi da LinkedIn</button></div>
+        <div class="rs-chip-filtri"><span>Mostra anche:</span><button type="button" data-extra="verificare" class="${extraOggi === 'verificare' ? 'on' : ''}">Da verificare (${nVer})</button><button type="button" data-extra="altre" class="${extraOggi === 'altre' ? 'on' : ''}">Altre non assegnate (${nAltre})</button></div>`;
+    }
+    pTab.innerHTML = `${testa}<div class="rs-filtri">
+        <input type="search" data-f="q" placeholder="Cerca azienda, città, ruolo…" value="${esc(filtri.q)}">
+        <select data-f="regione" aria-label="Regione">${opz(regioni, filtri.regione, 'Tutte le regioni')}</select>
+        <select data-f="profilo" aria-label="Settore">${opz(profili, filtri.profilo, 'Tutti i settori')}</select>
+        <select data-f="chi" aria-label="Assegnata a">${opz(['Da assegnare', ...TEAM], filtri.chi, 'Chiunque')}</select>
+        <select data-f="stato" aria-label="Stato trattativa"><option value="">Tutti gli stati</option>${STATI.map(([k, v]) => `<option value="${k}" ${filtri.stato === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        ${filtri.gruppo ? `<button type="button" class="rs-mini" data-togli-gruppo>Filtro: ${esc({ contattate: 'contattate', trattativa: 'in trattativa', concluse: 'concluse' }[filtri.gruppo])} ✕</button>` : ''}
+      </div>
+      <div class="rs-tabwrap"><table class="rs-crm"><thead><tr><th>Azienda</th><th>Trovata da</th><th>Stato ricerca</th><th>Data</th><th>Ruolo</th><th>Assegnata a</th><th>Stato trattativa</th><th>Task</th></tr></thead>
+      <tbody>${l.length ? l.slice(pagina * PER_PAGINA, pagina * PER_PAGINA + PER_PAGINA).map(riga).join('') : `<tr><td colspan="8" class="rs-vuoto">${vista === 'oggi' ? 'Nessuna azienda per oggi con questi filtri. JOE ne porta di nuove ogni mattina; intanto potete caricarle da LinkedIn.' : 'Nessuna azienda con questi filtri.'}</td></tr>`}</tbody></table></div>
+      <div class="rs-pager"><span>${l.length} aziende${pagine > 1 ? ` · pagina ${pagina + 1} di ${pagine}` : ''}</span>${pagine > 1 ? `<button type="button" data-p="${pagina - 1}" ${pagina ? '' : 'disabled'}>‹ Indietro</button><button type="button" data-p="${pagina + 1}" ${pagina < pagine - 1 ? '' : 'disabled'}>Avanti ›</button>` : ''}</div>`;
+    contatori(vista === 'oggi' ? tutte.length : null);
+  }
+  function contatori(nOggi) {
+    const n = (k, v) => { const b = side.querySelector(`[data-n="${k}"]`); if (b) b.textContent = v || ''; };
+    if (nOggi !== null) n('oggi', nOggi);
+    n('aziende', data.filter(inAziende).length); n('turismo', data.filter(inTurismo).length); n('archivio', data.filter(archiviata).length);
+  }
+
+  pTab.addEventListener('input', e => {
+    const f = e.target.dataset.f; if (!f) return;
+    filtri[f] = e.target.value; pagina = 0;
+    if (e.target.type === 'search') { clearTimeout(pTab._t); pTab._t = setTimeout(() => disegnaTabella().then(() => { const s = pTab.querySelector('[data-f=q]'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }), 250); }
+    else disegnaTabella();
+  });
+  pTab.addEventListener('change', e => {
+    const campo = e.target.dataset.campo; if (!campo) return;
+    const x = data.find(z => String(z.id) === e.target.closest('tr')?.dataset.id); if (!x) return;
+    if (campo === 'owner') {
+      x.owner = e.target.value;
+      if (assegnata(x)) { if (!x.stage || x.stage === 'new') x.stage = 'assigned'; attivita(x, 'assegnazione', `Assegnata a ${x.owner}`); }
+      else attivita(x, 'assegnazione', 'Tolta l\'assegnazione');
+    }
+    if (campo === 'ricerca') { x.joeClassificazione = e.target.value === 'da_verificare' ? 'Da verificare' : 'Valido'; attivita(x, 'stato', e.target.value === 'da_verificare' ? 'Segnata da verificare' : 'Verificata: da assegnare'); }
+    if (campo === 'stato') {
+      const v = e.target.value;
+      cambiaStato(x, v, { chiamata: ['richiamare', 'interessata', 'appuntamento', 'non_interessata'].includes(v) });
+      if (v === 'richiamare' || v === 'appuntamento') { save(); render(); apriTask(x, v === 'richiamare' ? 'Richiamare' : 'Appuntamento'); return; }
+    }
+    save(); render();
+  });
+  pTab.addEventListener('click', e => {
+    if (e.target.closest('[data-linkedin]')) { apriLinkedin(); return; }
+    const ex = e.target.closest('[data-extra]'); if (ex) { extraOggi = extraOggi === ex.dataset.extra ? '' : ex.dataset.extra; pagina = 0; disegnaTabella(); return; }
+    if (e.target.closest('[data-togli-gruppo]')) { filtri.gruppo = ''; disegnaTabella(); return; }
+    const p = e.target.closest('button[data-p]'); if (p) { pagina = Number(p.dataset.p); disegnaTabella(); window.scrollTo(0, 0); return; }
+    const x = data.find(z => String(z.id) === e.target.closest('tr')?.dataset.id); if (!x) return;
+    if (e.target.closest('[data-apri]')) { selected = x.id; render(); radarPage('company'); return; }
+    if (e.target.closest('[data-azione=task]')) apriTask(x);
+  });
+
+  // ---------- Dashboard ----------
+  function disegnaDashboard() {
+    const lavoro = data.filter(inAziende);
+    const tot = [['aziende', '', 'Aziende totali', lavoro.length], ['aziende', 'contattate', 'Contattate', lavoro.filter(contattata).length],
+      ['aziende', 'trattativa', 'In trattativa', lavoro.filter(x => IN_TRATTATIVA.includes(stato(x))).length], ['aziende', 'concluse', 'Concluse (clienti)', lavoro.filter(x => stato(x) === 'cliente').length]];
+    const persone = TEAM.filter(p => p === mioNome() || data.some(x => x.owner === p && !archiviata(x)) || chiamateDi(p));
+    const operatori = (persone.length ? persone : TEAM).map(p => {
+      const sue = data.filter(x => x.owner === p && !archiviata(x));
+      return `<div class="rs-op"><h4><i class="ti ti-user" aria-hidden="true"></i> ${esc(p)}</h4><dl>
+        <div><dt>Assegnate</dt><dd>${sue.length}</dd></div>
+        <div><dt>Chiamate</dt><dd>${chiamateDi(p)}<small>${chiamateDi(p, true)} oggi</small></dd></div>
+        <div><dt>In trattativa</dt><dd>${sue.filter(x => IN_TRATTATIVA.includes(stato(x))).length}</dd></div>
+        <div><dt>Concluse</dt><dd>${sue.filter(x => stato(x) === 'cliente').length}</dd></div></dl>
+        <button type="button" class="rs-mini" data-vai="aziende" data-chi="${esc(p)}">Vedi le sue aziende</button></div>`;
+    }).join('');
+    const scadenze = data.filter(x => !archiviata(x) && x.nextAction && !x.actionDone && x.nextActionDate && x.nextActionDate <= oggi()).sort((a, b) => String(a.nextActionDate).localeCompare(String(b.nextActionDate)));
+    pDash.innerHTML = `<div class="rs-metriche">${tot.map(([v, g, l, n]) => `<button type="button" data-vai="${v}" data-gruppo="${g}"><span>${l}</span><b>${n}</b></button>`).join('')}</div>
+      <h3 class="rs-sez">Operatori</h3><div class="rs-ops">${operatori}</div>
+      <h3 class="rs-sez">Task in scadenza</h3>${scadenze.length ? `<ul class="rs-scad">${scadenze.slice(0, 12).map(x => `<li data-id="${esc(x.id)}"><button type="button" class="rs-link" data-apri>${esc(x.name)}</button> · ${esc(x.nextAction)} · ${esc(dataIt(x.nextActionDate))} · ${esc(x.owner || 'Da assegnare')}</li>`).join('')}</ul>` : '<p class="rs-vuoto">Nessun task in scadenza.</p>'}`;
+    contatori(null);
+  }
+  pDash.addEventListener('click', e => {
+    const v = e.target.closest('[data-vai]');
+    if (v) { radarPage(v.dataset.vai); filtri.gruppo = v.dataset.gruppo || ''; filtri.chi = v.dataset.chi || ''; disegnaTabella(); return; }
+    const a = e.target.closest('[data-apri]');
+    if (a) { selected = data.find(z => String(z.id) === a.closest('[data-id]').dataset.id)?.id; render(); radarPage('company'); }
+  });
+
+  // ---------- Scheda azienda (tre colonne, come HubSpot) ----------
+  const CAMPI = [['sector', 'Settore', 'profili'], ['location', 'Città'], ['region', 'Regione', 'regioni'], ['address', 'Indirizzo'],
+    ['phone', 'Telefono'], ['emailArchivio', 'Email aziendale'], ['website', 'Sito web'], ['vat', 'Partita IVA'], ['role', 'Ruoli cercati']];
+  function campo([k, l, tipo], x) {
+    const v = x[k] || '';
+    if (tipo) { const vals = tipo === 'profili' ? PROFILI : REGIONI; return `<label>${l}<select data-k="${k}"><option value="">—</option>${[...new Set([...vals, v].filter(Boolean))].map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`; }
+    return `<label>${l}<input data-k="${k}" value="${esc(v)}" placeholder="Da completare"></label>`;
+  }
+  function cronologia(x) {
+    const ev = [];
+    (x.attivita || []).forEach(a => ev.push({ il: a.il, icona: { nota: 'ti-notes', task: 'ti-checkbox', riunione: 'ti-calendar-event', email: 'ti-mail', assegnazione: 'ti-user-check', stato: 'ti-flag' }[a.tipo] || 'ti-point', titolo: { nota: 'Nota', task: 'Task', riunione: 'Riunione', email: 'Email', assegnazione: 'Assegnazione', stato: 'Stato' }[a.tipo] || 'Attività', testo: a.testo, da: a.da }));
+    (x.chiamate || []).forEach(c => ev.push({ il: c.il, icona: 'ti-phone', titolo: `Chiamata · ${c.esito}`, testo: c.nota, da: c.da }));
+    (x.history || []).forEach(h => ev.push({ il: h.date, icona: 'ti-phone', titolo: 'Esito', testo: h.text, da: '' }));
+    (x.commercialHistory || []).forEach(h => { const m = String(h.at || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s*(\d{1,2}):(\d{2})/); ev.push({ il: m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}T${m[4].padStart(2, '0')}:${m[5]}:00` : '', icona: 'ti-briefcase', titolo: `${h.stage} · ${h.outcome}`, testo: [h.note, h.action ? 'Prossima azione: ' + h.action : ''].filter(Boolean).join(' · '), da: h.owner }); });
+    ev.push({ il: x.createdAt, icona: 'ti-sparkles', titolo: 'Entrata in RADAR', testo: `Trovata da ${daLinkedin(x) ? 'LinkedIn' : x.source || 'JOE'}`, da: x.addedBy || '' });
+    return ev.filter(e => e.il || e.testo).sort((a, b) => String(b.il || '').localeCompare(String(a.il || '')));
+  }
+  function riepilogo(x) {
+    const r = ruoli(x), cr = cronologia(x), ultime = (x.chiamate || []).slice(-1)[0];
+    const mln = n => (n / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' milioni di euro';
+    const parti = [`Entrata in RADAR il ${dataIt(x.createdAt) || '—'}, trovata da ${daLinkedin(x) ? 'LinkedIn (' + esc(x.addedBy || '') + ')' : 'JOE'}.`];
+    if (r.length) parti.push(`Cerca: ${esc(r.slice(0, 3).join(', '))}${r.length > 3 ? ` e altre ${r.length - 3} figure` : ''}.`);
+    if (x.dimensioneTesto || x.dipendentiLinkedin) parti.push(`Dimensione: ${esc(x.dimensione === 'sconosciuta' ? (x.dipendentiLinkedin ? x.dipendentiLinkedin + ' dipendenti (LinkedIn)' : 'non trovata') : x.dimensioneTesto || x.dipendentiLinkedin + ' dipendenti (LinkedIn)')}${x.fatturato ? `, fatturato ${mln(x.fatturato)}${x.fatturatoAnno ? ' nel ' + x.fatturatoAnno : ''}` : ''}.`);
+    parti.push(assegnata(x) ? `Seguita da ${esc(x.owner)}. Stato: ${NOME_STATO[stato(x)]}.` : 'Non ancora assegnata.');
+    parti.push((x.chiamate || []).length ? `${x.chiamate.length} chiamat${x.chiamate.length === 1 ? 'a' : 'e'}; l'ultima il ${dataIt(ultime.il)} (${esc(ultime.esito)}).` : 'Nessuna chiamata registrata.');
+    if (x.nextAction && !x.actionDone) parti.push(`Prossimo task: ${esc(x.nextAction)}${x.nextActionDate ? ' il ' + dataIt(x.nextActionDate) : ''}.`);
+    return parti.join(' ');
+  }
+  function disegnaScheda() {
+    const x = data.find(a => a.id === selected);
+    if (!x) { pScheda.innerHTML = '<p class="rs-vuoto">Seleziona un\'azienda.</p>'; return; }
+    const sito = x.website ? (/^https?:/i.test(x.website) ? x.website : 'https://' + x.website) : '';
+    const cr = cronologia(x), ultima = cr.find(e => e.titolo !== 'Entrata in RADAR');
+    const contatti = (x.contacts || []).filter(c => c && (c.name || c.email || c.phone));
+    const annunci = [];
+    (x.commesse || []).forEach(c => (c.ads || []).forEach(a => annunci.push({ role: c.role, ...a })));
+    if (!annunci.length && x.url) annunci.push({ role: ruoli(x)[0] || '', url: x.url, source: x.source });
+    const tieni = pScheda.querySelector('#rsDettagli')?.open;
+    pScheda.innerHTML = `<button type="button" class="btn secondary rs-indietro" data-indietro><i class="ti ti-arrow-left" aria-hidden="true"></i> Torna a ${esc(NOMI_VOCI[daDove] || 'Oggi')}</button>
+      <div class="rs-griglia">
+      <aside class="rs-col sx">
+        <div class="rs-box rs-testata"><h2>${esc(x.name)}</h2>
+          ${sito ? `<a href="${esc(sito)}" target="_blank" rel="noopener">${esc(x.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} <i class="ti ti-external-link" aria-hidden="true"></i></a>` : '<span class="muted">Sito da completare</span>'}
+          <div class="rs-azioni-rapide">${[['nota', 'ti-notes', 'Nota'], ['email', 'ti-mail', 'Email'], ['chiamata', 'ti-phone', 'Chiamata'], ['task', 'ti-checkbox', 'Task'], ['riunione', 'ti-calendar-event', 'Riunione']].map(([k, i, l]) => `<button type="button" data-rapida="${k}"><i class="ti ${i}" aria-hidden="true"></i><span>${l}</span></button>`).join('')}</div>
+          ${archiviata(x) ? '<button type="button" class="btn secondary rs-riporta" data-riporta><i class="ti ti-archive-off" aria-hidden="true"></i> Riporta in lista</button>' : ''}
+        </div>
+        <div class="rs-box"><h3>Informazioni sull'azienda</h3>
+          <label>Assegnata a${cellaChi(x)}</label><label>Stato trattativa${cellaStato(x)}</label>
+          ${CAMPI.map(c => campo(c, x)).join('')}
+          <div class="rs-ro"><span>Dipendenti</span><b>${esc(x.dimensioneTesto && x.dimensione !== 'sconosciuta' ? x.dimensioneTesto : x.dipendentiLinkedin ? x.dipendentiLinkedin + ' (LinkedIn)' : 'Da completare')}</b></div>
+          <div class="rs-ro"><span>Fatturato</span><b>${x.fatturato ? esc((x.fatturato / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' mln €' + (x.fatturatoAnno ? ' (' + x.fatturatoAnno + ')' : '')) : '—'}</b></div>
+          <div class="rs-ro"><span>Trovata da</span><b>${trovataDa(x)}</b></div>
+          <button type="button" class="btn mint" data-salva-dati>Salva dati</button><span class="rs-salvato" aria-live="polite"></span>
+        </div>
+      </aside>
+      <section class="rs-col centro">
+        <div class="rs-box"><h3>Dati in evidenza</h3><div class="rs-evidenza">
+          <div><span>Data di creazione</span><b>${esc(oraIt(x.createdAt) || '—')}</b></div>
+          <div><span>Stato trattativa</span><b>${NOME_STATO[stato(x)]}</b></div>
+          <div><span>Ultima attività</span><b>${esc(ultima ? oraIt(ultima.il) : '—')}</b></div></div></div>
+        <div class="rs-box"><h3>Attività recenti</h3><ul class="rs-cron">${cr.map(e => `<li><i class="ti ${e.icona}" aria-hidden="true"></i><div><b>${esc(e.titolo)}</b>${e.da ? ` <small>· ${esc(e.da)}</small>` : ''}<time>${esc(oraIt(e.il))}</time>${e.testo ? `<p>${esc(e.testo)}</p>` : ''}</div></li>`).join('')}</ul>
+          ${x.notes ? `<details class="rs-note"><summary>Note della scheda</summary><p>${esc(x.notes)}</p></details>` : ''}</div>
+      </section>
+      <aside class="rs-col dx">
+        <div class="rs-box"><h3>Riepilogo</h3><p class="rs-riep">${riepilogo(x)}</p></div>
+        <div class="rs-box"><h3>Referenti (${contatti.length}) <button type="button" class="rs-mini" data-rapida="referente">+ Aggiungi</button></h3>
+          ${contatti.length ? contatti.map(c => `<div class="rs-ref"><b>${esc(c.name || 'Referente')}</b>${c.role ? `<small>${esc(c.role)}</small>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.phone ? `<a href="tel:${esc(String(c.phone).replace(/\s/g, ''))}">${esc(c.phone)}</a>` : ''}</div>`).join('') : '<p class="muted">Nessun referente.</p>'}</div>
+        <div class="rs-box"><h3>Annunci (${annunci.length})</h3>${annunci.length ? annunci.slice(0, 8).map(a => `<div class="rs-ref"><b>${esc(a.role || 'Annuncio')}</b><small>${esc(a.source || '')}${a.date ? ' · ' + esc(dataIt(a.date)) : ''}</small>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">Apri annuncio</a>` : ''}</div>`).join('') : '<p class="muted">Nessun annuncio salvato.</p>'}</div>
+        ${dimensioneRiga(x) || anagraficaSolo(x) ? `<div class="rs-box">${dimensioneRiga(x)}${anagraficaSolo(x)}</div>` : ''}
+      </aside></div>
+      <details class="rs-dettagli" id="rsDettagli" ${tieni ? 'open' : ''}><summary>Scheda completa: email da approvare, referenti, gestione commerciale</summary><div class="rs-vecchia"></div></details>`;
+    if (vecchiaScheda) pScheda.querySelector('.rs-vecchia').append(vecchiaScheda);
+    [...(vecchiaScheda?.querySelectorAll('button') || [])].forEach(b => { if (/Torna alle aziende/.test(b.textContent)) b.classList.add('rs-hide'); });
+  }
+  pScheda.addEventListener('click', e => {
+    const x = data.find(a => a.id === selected); if (!x) return;
+    if (e.target.closest('[data-indietro]')) { radarPage(daDove); return; }
+    if (e.target.closest('[data-riporta]')) { delete x.archivio; delete x.archiviataIl; attivita(x, 'stato', 'Tolta dall\'archivio'); save(); render(); return; }
+    if (e.target.closest('[data-salva-dati]')) {
+      pScheda.querySelectorAll('[data-k]').forEach(el => { x[el.dataset.k] = el.value.trim(); });
+      save(); render(); const s = pScheda.querySelector('.rs-salvato'); if (s) s.textContent = 'Salvato.'; return;
+    }
+    const r = e.target.closest('[data-rapida]'); if (!r) return;
+    const k = r.dataset.rapida;
+    if (k === 'nota') return apriNota(x);
+    if (k === 'task') return apriTask(x);
+    if (k === 'riunione') return apriTask(x, 'Appuntamento', true);
+    if (k === 'chiamata') return apriChiamata(x);
+    if (k === 'referente') return apriReferente(x);
+    if (k === 'email') {
+      const d = $('rsDettagli'); d.open = true;
+      [...pScheda.querySelectorAll('.rs-vecchia [data-tab]')].find(b => /^\s*Email\s*$/.test(b.textContent))?.click();
+      setTimeout(() => ($('editDraft') || d).scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    }
+  });
+  pScheda.addEventListener('change', e => {
+    const x = data.find(a => a.id === selected); if (!x) return;
+    const c = e.target.dataset.campo; if (!c) return;
+    if (c === 'owner') { x.owner = e.target.value; if (assegnata(x) && (!x.stage || x.stage === 'new')) x.stage = 'assigned'; attivita(x, 'assegnazione', assegnata(x) ? `Assegnata a ${x.owner}` : 'Tolta l\'assegnazione'); }
+    if (c === 'stato') cambiaStato(x, e.target.value);
+    save(); render();
+  });
+
+  // ---------- Finestre delle azioni rapide ----------
+  function finestra(titoloF, corpo, conferma, salva) {
+    const d = document.createElement('dialog');
+    d.className = 'rs-dialog';
+    d.innerHTML = `<form method="dialog"><h3>${titoloF}</h3>${corpo}<p class="rs-errore" role="alert"></p><div class="rs-azioni"><button type="button" value="annulla">Annulla</button><button type="submit" class="btn mint">${conferma}</button></div></form>`;
+    document.body.append(d); d.showModal();
+    d.querySelector('[value=annulla]').onclick = () => { d.close(); d.remove(); };
+    d.querySelector('form').addEventListener('submit', ev => {
+      ev.preventDefault();
+      const f = Object.fromEntries([...new FormData(ev.target).entries()].map(([k, v]) => [k, String(v).trim()]));
+      const err = salva(f); if (err) { d.querySelector('.rs-errore').textContent = err; return; }
+      d.close(); d.remove(); save(); render();
+    });
+    return d;
+  }
+  function apriNota(x) {
+    finestra('<i class="ti ti-notes"></i> Nota', '<label>Nota<textarea name="testo" rows="4" required placeholder="Es. Sentita la segreteria, il responsabile HR rientra lunedì"></textarea></label>', 'Salva nota',
+      f => { if (!f.testo) return 'Scrivi la nota.'; attivita(x, 'nota', f.testo); });
+  }
+  function apriTask(x, cosa = '', riunione = false) {
+    const domani = new Date(Date.now() + 864e5).toLocaleDateString('sv-SE');
+    finestra(riunione ? '<i class="ti ti-calendar-event"></i> Riunione' : '<i class="ti ti-checkbox"></i> Task',
+      `<label>${riunione ? 'Con chi / dove' : 'Cosa fare'}<input name="cosa" required value="${esc(cosa === 'Appuntamento' && riunione ? '' : (cosa || (x.actionDone ? '' : x.nextAction) || ''))}" placeholder="${riunione ? 'Es. Incontro con il responsabile HR in sede' : 'Es. Richiamare il responsabile HR'}"></label>
+       <div class="rs-due"><label>Data<input type="date" name="data" required value="${esc((!x.actionDone && x.nextActionDate) || domani)}"></label><label>Ora <small>(facoltativa)</small><input type="time" name="ora" value="${esc((!x.actionDone && x.nextActionTime) || '')}"></label></div>
+       ${x.nextAction && !x.actionDone && !riunione ? '<label class="rs-check"><input type="checkbox" name="fatto"> Task completato</label>' : ''}`,
+      riunione ? 'Salva riunione' : 'Salva task', f => {
+        if (!f.cosa || !f.data) return 'Scrivi cosa fare e quando.';
+        if (f.fatto) { x.actionDone = true; attivita(x, 'task', `Completato: ${x.nextAction}`); return; }
+        x.nextAction = riunione ? `Appuntamento: ${f.cosa}` : f.cosa; x.nextActionDate = f.data; x.nextActionTime = f.ora; x.actionDone = false;
+        prendi(x);
+        if (riunione) { if (!['cliente', 'offerta'].includes(stato(x))) cambiaStato(x, 'appuntamento'); attivita(x, 'riunione', `${f.cosa} · ${dataIt(f.data)}${f.ora ? ' ' + f.ora : ''}`); }
+        else attivita(x, 'task', `${f.cosa} · ${dataIt(f.data)}${f.ora ? ' ' + f.ora : ''}`);
+      });
+  }
+  function apriChiamata(x) {
+    finestra('<i class="ti ti-phone"></i> Chiamata', `${x.phone ? `<p class="muted">Telefono: <a href="tel:${esc(String(x.phone).replace(/\s/g, ''))}">${esc(x.phone)}</a></p>` : ''}
+      <label>Esito<select name="esito" required><option value="">Scegli…</option><option value="nessuna">Non risponde</option><option value="richiamare">Richiamare</option><option value="interessata">Interessata</option><option value="appuntamento">Appuntamento fissato</option><option value="non_interessata">Non interessata</option></select></label>
+      <label>Note<textarea name="nota" rows="3" placeholder="Es. Parlato con la segreteria, cercano 2 magazzinieri"></textarea></label>
+      <label>Data per richiamare o per l'appuntamento <small>(facoltativa)</small><input type="date" name="data"></label>`, 'Registra chiamata', f => {
+        if (!f.esito) return 'Scegli l\'esito della chiamata.';
+        if (f.esito === 'nessuna') { prendi(x); (x.chiamate = x.chiamate || []).push({ da: mioNome() || x.owner || '', il: adesso(), esito: 'Non risponde', nota: f.nota }); }
+        else cambiaStato(x, f.esito, { chiamata: true, nota: f.nota });
+        if (f.data) { x.nextAction = f.esito === 'appuntamento' ? 'Appuntamento' : 'Richiamare'; x.nextActionDate = f.data; x.actionDone = false; }
+      });
+  }
+  function apriReferente(x) {
+    finestra('<i class="ti ti-user-plus"></i> Nuovo referente', `<label>Nome e cognome<input name="name" required></label><label>Ruolo<input name="role" placeholder="Es. Responsabile HR"></label>
+      <div class="rs-due"><label>Telefono<input name="phone"></label><label>Email<input name="email" type="email"></label></div>`, 'Aggiungi', f => {
+        if (!f.name) return 'Scrivi il nome.';
+        (x.contacts = x.contacts || []).push({ name: f.name, role: f.role, phone: f.phone, email: f.email, notes: '', date: adesso() });
+        attivita(x, 'nota', `Nuovo referente: ${f.name}${f.role ? ' (' + f.role + ')' : ''}`);
+      });
+  }
+
+  // ---------- Dimensione e anagrafica (da JOE) ----------
   function dimensioneRiga(x) {
     const mln = n => (n / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' mln €';
     const fatt = x.fatturato ? ` · fatturato ${mln(x.fatturato)}${x.fatturatoAnno ? ' (' + x.fatturatoAnno + ')' : ''}` : '';
@@ -537,108 +957,14 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     if (x.dimensione === 'sconosciuta') return `<div class="rs-dim dubbio"><i class="ti ti-help-circle" aria-hidden="true"></i> Dimensione sconosciuta${li} · ${cerca}</div>`;
     return x.dipendentiLinkedin ? `<div class="rs-dim"><i class="ti ti-users" aria-hidden="true"></i> ${li.slice(3)} · JOE controlla il bilancio entro un'ora</div>` : '';
   }
-
-  function anagraficaRiga(x) {
-    return anagraficaSolo(x) + dimensioneRiga(x);
-  }
   function anagraficaSolo(x) {
-    const extra = [x.address, x.vat ? 'P.IVA ' + x.vat : '', x.emailArchivio].filter(Boolean).map(esc).join(' · ');
     if (x.anagrafica === 'da_completare') return '<div class="rs-ana attesa"><i class="ti ti-loader-2" aria-hidden="true"></i> JOE sta completando l\'anagrafica dal sito dell\'azienda (entro un\'ora)</div>';
-    if (x.anagrafica === 'incompleta') return `<div class="rs-ana manca"><i class="ti ti-alert-circle" aria-hidden="true"></i> Mancano: ${esc((x.anagraficaMancano || []).join(', '))}${extra ? ' · ' + extra : ''}</div>`;
-    if (x.anagrafica === 'completa') return `<div class="rs-ana ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Anagrafica completa${extra ? ' · ' + extra : ''}</div>`;
-    return extra ? `<div class="rs-ana">${extra}</div>` : '';
+    if (x.anagrafica === 'incompleta') return `<div class="rs-ana manca"><i class="ti ti-alert-circle" aria-hidden="true"></i> Mancano: ${esc((x.anagraficaMancano || []).join(', '))}</div>`;
+    if (x.anagrafica === 'completa') return '<div class="rs-ana ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Anagrafica completa</div>';
+    return '';
   }
 
-  async function disegnaOggi() {
-    const el = await elencoDelGiorno();
-    const lista = el.ids.map(id => data.find(x => String(x.id) === String(id))).filter(Boolean);
-    const fatte = lista.filter(x => x.status !== 'new' || x.discardReason).length;
-    const nuove = data.filter(x => String(x.createdAt || '').startsWith(oggi())).length;
-    const richiamare = data.filter(x => x.status === 'waiting' && attiva(x));
-    const interessate = data.filter(x => ['interested', 'meeting'].includes(x.status) && !x.discardReason).length;
-    const li = data.filter(x => daLinkedin(x) && attiva(x) && (String(x.createdAt || '').startsWith(oggi()) || x.status === 'new'))
-      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-    const caricateOggi = data.filter(x => daLinkedin(x) && String(x.createdAt || '').startsWith(oggi()));
-    const persone = [...new Set([io, ...caricateOggi.map(x => x.addedBy)].filter(Boolean))];
-    const avanzamento = persone.map(p => { const n = caricateOggi.filter(x => x.addedBy === p).length; return `<span class="rs-prog ${n >= LINKEDIN_A_TESTA ? 'ok' : ''}">${esc(p)} ${n}/${LINKEDIN_A_TESTA}</span>`; }).join('');
-    const fatteLi = li.filter(x => x.status !== 'new' || x.discardReason).length;
-    pOggi.innerHTML = `<div class="rs-titolo"><h2>Da chiamare oggi</h2><button type="button" class="btn mint" data-linkedin><i class="ti ti-brand-linkedin" aria-hidden="true"></i> Aggiungi da LinkedIn</button></div>
-      <div class="rs-metriche"><div><span>Caricate oggi da LinkedIn</span><b>${caricateOggi.length}</b></div><div><span>Nuove oggi da JOE</span><b>${nuove}</b></div><div><span>Da richiamare</span><b>${richiamare.length}</b></div><div><span>Interessate</span><b>${interessate}</b></div></div>
-      <div class="rs-sezt"><h3 class="rs-sez">Da LinkedIn · trovate da voi</h3><span>${avanzamento}<span class="rs-quando">${fatteLi} di ${li.length} chiamate</span></span></div>
-      ${li.length ? li.map(scheda).join('') : `<p class="rs-vuoto">Nessuna azienda caricata oggi. Cercate su LinkedIn le aziende che assumono e premete <b>Aggiungi da LinkedIn</b>: ${LINKEDIN_A_TESTA} a testa.</p>`}
-      <div class="rs-sezt"><h3 class="rs-sez">Da JOE · scelte da altre fonti</h3><span class="rs-quando">${fatte} di ${lista.length} chiamate</span></div>
-      ${lista.length ? lista.map(scheda).join('') : '<p class="rs-vuoto">Oggi non ci sono aziende nuove da JOE: ne porterà altre domattina.</p>'}
-      ${richiamare.length ? `<h3 class="rs-sez">Da richiamare</h3>${richiamare.filter(x => !el.ids.includes(x.id) && !li.includes(x)).map(scheda).join('')}` : ''}`;
-  }
-
-  pOggi.addEventListener('change', e => {
-    const card = e.target.closest('.rs-card'); if (!card || !e.target.classList.contains('rs-owner')) return;
-    const x = data.find(z => String(z.id) === card.dataset.id); if (!x) return;
-    x.owner = e.target.value; if (x.owner !== 'Da assegnare' && x.stage === 'new') x.stage = 'assigned';
-    save(); render();
-  });
-  pOggi.addEventListener('click', e => {
-    if (e.target.closest('[data-linkedin]')) { apriLinkedin(); return; }
-    const card = e.target.closest('.rs-card'); if (!card) return;
-    const x = data.find(z => String(z.id) === card.dataset.id); if (!x) return;
-    if (e.target.closest('[data-apri]')) { selected = x.id; render(); radarPage('company'); return; }
-    const b = e.target.closest('[data-esito]'); if (!b) return;
-    const v = b.dataset.esito;
-    if (v === 'closed') { x.status = 'closed'; x.discardReason = 'Non interessata'; }
-    else { x.status = v; x.discardReason = ''; }
-    if (v === 'waiting') {
-      const quando = prompt('Quando richiamare? (es. 2026-12-10)', new Date(Date.now() + 2 * 864e5).toLocaleDateString('sv-SE'));
-      if (quando) { x.nextAction = 'Richiamare'; x.nextActionDate = quando; x.actionDone = false; }
-    }
-    (x.history = x.history || []).push({ date: new Date().toISOString(), text: 'Esito chiamata: ' + (labels[x.status] || x.discardReason) });
-    save(); render();
-  });
-
-  // ---------- Elenco aziende: filtri e pagine da 20 ----------
-  const companies = $('companiesSection');
-  const barra = document.createElement('div');
-  barra.className = 'rs-filtri';
-  barra.innerHTML = '<select id="rsRegione" aria-label="Regione"><option value="">Tutte le regioni</option></select><select id="rsCategoria" aria-label="Profilo"><option value="">Tutti i profili</option></select><label><input type="checkbox" id="rsMie"> Assegnate a me</label>';
-  $('filters')?.insertAdjacentElement('afterend', barra);
-  const pager = document.createElement('div');
-  pager.className = 'rs-pager';
-  companies.querySelector('.tablewrap')?.insertAdjacentElement('afterend', pager);
-  let pagina = 0, vista = 'aziende';
-  const nellaVista = {
-    aziende: x => !archiviata(x) && !turismo(x),
-    turismo: x => !archiviata(x) && turismo(x),
-    verificare: x => !archiviata(x) && daVerificare(x),
-    archivio: x => archiviata(x),
-  };
-  const mioNome = () => io || TEAM.find(t => String($('radarUtente')?.textContent || '').toLowerCase().includes(t.toLowerCase())) || '';
-  barra.addEventListener('change', () => { pagina = 0; impagina(); });
-  pager.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; pagina = Number(b.dataset.p); impagina(); companies.scrollIntoView(); });
-
-  function riempiFiltri() {
-    for (const [id, campo, primo] of [['rsRegione', 'region', 'Tutte le regioni'], ['rsCategoria', 'sector', 'Tutti i profili']]) {
-      const sel = $(id), val = sel.value;
-      const valori = [...new Set(data.map(x => x[campo]).filter(Boolean))].sort();
-      sel.innerHTML = `<option value="">${primo}</option>` + valori.map(v => `<option ${v === val ? 'selected' : ''}>${esc(v)}</option>`).join('');
-    }
-  }
-
-  function impagina() {
-    const righe = [...document.querySelectorAll('#rows tr[data-id]')];
-    const reg = $('rsRegione').value, cat = $('rsCategoria').value, mie = $('rsMie').checked, io = mioNome();
-    const ok = righe.filter(tr => {
-      const x = data.find(z => String(z.id) === tr.dataset.id); if (!x) return false;
-      return (!reg || x.region === reg) && (!cat || x.sector === cat) && (!mie || x.owner === io) && nellaVista[vista](x);
-    });
-    righe.forEach(tr => tr.hidden = true);
-    const pagine = Math.max(1, Math.ceil(ok.length / 20));
-    pagina = Math.min(pagina, pagine - 1);
-    ok.slice(pagina * 20, pagina * 20 + 20).forEach(tr => tr.hidden = false);
-    pager.innerHTML = ok.length > 20 ? `<span>${ok.length} aziende · pagina ${pagina + 1} di ${pagine}</span><button type="button" data-p="${pagina - 1}" ${pagina ? '' : 'disabled'}>‹ Indietro</button><button type="button" data-p="${pagina + 1}" ${pagina < pagine - 1 ? '' : 'disabled'}>Avanti ›</button>` : `<span>${ok.length} aziende</span>`;
-    const n = (k, v) => { const b = side.querySelector(`[data-n="${k}"]`); if (b) b.textContent = v || ''; };
-    for (const k of Object.keys(nellaVista)) n(k, data.filter(x => nellaVista[k](x) && (k === 'archivio' || attiva(x))).length);
-  }
-
-  // ---------- Chi sei: serve per assegnare le aziende caricate ----------
+  // ---------- Chi sei: serve per assegnare le aziende e contare le chiamate ----------
   async function identita() {
     const em = window.radarCloud?.email?.(); if (!em || identitaChiesta) return;
     identitaChiesta = true;
@@ -648,7 +974,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     if (utenti[em]) { io = utenti[em]; $('radarUtente').textContent = io; render(); return; }
     const d = document.createElement('dialog');
     d.className = 'rs-dialog';
-    d.innerHTML = `<h3>Chi sei?</h3><p class="muted">Serve una volta sola: le aziende che caricherai da LinkedIn risulteranno tue.</p><div class="rs-scelte">${TEAM.map(t => `<button type="button" class="btn secondary" value="${t}">${t}</button>`).join('')}</div>`;
+    d.innerHTML = `<h3>Chi sei?</h3><p class="muted">Serve una volta sola: le aziende che caricherai e le chiamate che farai risulteranno tue.</p><div class="rs-scelte">${TEAM.map(t => `<button type="button" class="btn secondary" value="${t}">${t}</button>`).join('')}</div>`;
     document.body.append(d); d.showModal();
     d.addEventListener('click', async e => {
       const b = e.target.closest('button[value]'); if (!b) return;
@@ -693,7 +1019,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     if (!chiave) { err.textContent = 'Scrivi il nome dell\'azienda.'; return; }
     if (['51-200', '201-500', 'oltre 500'].includes(f.dipendenti) &&
         !confirm(`${f.name} ha ${f.dipendenti} dipendenti: Jobsubito lavora con aziende fino a ${DIPENDENTI_MAX}. La carico comunque?`)) return;
-    const oggiIso = new Date().toISOString();
+    const oggiIso = adesso();
     const annuncio = { url: f.url.split('?')[0], source: 'LinkedIn', text: f.notes, date: oggiIso.slice(0, 10), savedAt: oggiIso };
     const esiste = data.find(x => window.radarCloud.nomeNorm(x.name) === chiave);
     if (esiste) {
@@ -715,32 +1041,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     save(); dl.close(); render();
   });
 
-  // ---------- Approvazione ufficiale delle email ----------
-  // Tasto "Torna indietro" nella scheda dell'azienda: riporta alla lista da cui la si è aperta.
-  function tornaIndietro() {
-    const det = $('detail'); if (!det || !det.parentElement) return;
-    if (NOMI_VOCI[voceAttiva]) daDove = voceAttiva;
-    let b = document.querySelector('.rs-indietro');
-    if (!b) {
-      b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn secondary rs-indietro';
-      b.onclick = () => radarPage(daDove);
-      det.parentElement.insertBefore(b, det);   // fuori dalle schede interne: si vede sempre
-    }
-    b.innerHTML = `<i class="ti ti-arrow-left" aria-hidden="true"></i> Torna a ${esc(NOMI_VOCI[daDove] || 'Oggi')}`;
-  }
-
-  function riporta() {
-    const x = data.find(a => a.id === selected); const det = $('detail');
-    if (!x || !det || det.querySelector('.rs-riporta')) return;
-    if (!archiviata(x)) return;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn secondary rs-riporta';
-    b.innerHTML = '<i class="ti ti-archive-off" aria-hidden="true"></i> Riporta in lista';
-    b.onclick = () => { delete x.archivio; delete x.archiviataIl; save(); log(`Tolta dall'archivio: ${x.name}`); render(); };
-    det.prepend(b);
-  }
-
+  // ---------- Approvazione ufficiale delle email (nella scheda completa) ----------
   function approvazioni() {
     const x = data.find(a => a.id === selected); const det = $('detail');
     const copia = $('copyDraft'); if (!x || !copia || det.querySelector('.rs-appr')) return;
@@ -751,14 +1052,15 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
     box.innerHTML = ok
       ? `<i class="ti ti-shield-check" aria-hidden="true"></i> <b>Approvata per l'invio</b>${x.approvedBy ? ' da ' + esc(x.approvedBy) : ''}${quando ? ' il ' + quando : ''}.`
       : `<i class="ti ti-lock" aria-hidden="true"></i> <b>Non approvata.</b> Si può inviare solo dopo l'approvazione ufficiale di Katia.`;
-    const riga = copia.closest('.row');
-    if (riga.dataset.companyTab) { box.dataset.companyTab = riga.dataset.companyTab; box.hidden = riga.hidden; }
-    riga.before(box);
+    const rigaB = copia.closest('.row');
+    if (rigaB.dataset.companyTab) { box.dataset.companyTab = rigaB.dataset.companyTab; box.hidden = rigaB.hidden; }
+    rigaB.before(box);
     copia.disabled = !ok; copia.title = ok ? '' : 'Serve l\'approvazione ufficiale di Katia';
     if (ok && x.emailArchivio) {
       const a = document.createElement('a');
       a.className = 'btn secondary'; a.textContent = 'Apri nella posta';
       a.href = `mailto:${encodeURIComponent(x.emailArchivio)}?subject=${encodeURIComponent('Jobsubito · ' + (ruoli(x)[0] || 'personale'))}&body=${encodeURIComponent(x.draft)}`;
+      a.addEventListener('click', () => { attivita(x, 'email', 'Email approvata aperta nella posta'); save(); });
       copia.after(a);
     }
     if (approvatore && x.draft && !ok) {
@@ -767,7 +1069,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
       b.onclick = () => {
         const testo = $('editDraft').value.trim(); if (!testo) return;
         if (!confirm(`Approvi ufficialmente l'invio di questa email a ${x.name}?`)) return;
-        x.draft = testo; x.approval = 'approved'; save(); log(`Email approvata da ${io || 'Katia'}: ${x.name}`); render();
+        x.draft = testo; x.approval = 'approved'; attivita(x, 'email', `Email approvata da ${io || 'Katia'}`); save(); log(`Email approvata da ${io || 'Katia'}: ${x.name}`); render();
       };
       copia.closest('.row').append(b);
     }
@@ -775,23 +1077,26 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
 
   // ---------- Navigazione ----------
   const vaiOriginale = window.radarPage;
-  let voceAttiva = 'oggi', daDove = 'oggi';
-  const NOMI_VOCI = { oggi: 'Oggi', aziende: 'Aziende', turismo: 'Turismo e assistenza', verificare: 'Da verificare', archivio: 'Archivio' };
+  const MIE = ['dashboard', 'oggi', 'aziende', 'turismo', 'archivio'];
   window.radarPage = function (id) {
-    let voce = id;
-    if (id === 'company' && NOMI_VOCI[voceAttiva]) daDove = voceAttiva;   // da dove si apre la scheda
-    if (id === 'home' || id === 'oggi') { voce = 'oggi'; vaiOriginale('home'); }
-    else if (id in nellaVista) { vaiOriginale('companiesSection'); }
-    else { vaiOriginale(id); if (id === 'companiesSection') voce = vista; if (id === 'company') voce = daDove; }
-    if (id in nellaVista) { vista = id; pagina = 0; $('rsRegione').value = ''; $('rsCategoria').value = ''; $('rsMie').checked = false; }
-    voceAttiva = voce;
-    pOggi.hidden = voce !== 'oggi';
-    main.querySelector('[aria-label="Riepilogo commerciale"]')?.classList.toggle('rs-hide', true);
-    if (titolo) titolo.textContent = { oggi: 'Buongiorno', aziende: 'Aziende', turismo: 'Turismo e assistenza', verificare: 'Da verificare', archivio: 'Archivio' }[voce] || side.querySelector(`[data-voce="${voce}"] span`)?.textContent || 'RADAR';
-    if (sottotitolo) sottotitolo.textContent = { oggi: 'Le aziende scelte per oggi e le chiamate da fare.', aziende: 'Le aziende da lavorare, 20 per pagina. Ristorazione, hotel e OSS sono nella loro scheda.', turismo: 'Ristorazione, hotel, OSS e assistenza: tenute a parte, non scartate.', verificare: 'Aziende su cui JOE ha un dubbio: controllatele e decidete voi.', archivio: 'Aziende messe da parte: quelle trovate prima del 9 dicembre 2026, quelle troppo grandi (oltre 50 dipendenti) e quelle non lavorate per 15 giorni. Restano qui per riconoscere i doppioni: se una vi interessa, apritela e premete "Riporta in lista".' }[voce] || '';
-    side.querySelectorAll('[data-voce]').forEach(b => b.classList.toggle('on', b.dataset.voce === voce));
-    if (voce === 'oggi') disegnaOggi();
-    impagina();
+    if (id === 'home') id = 'dashboard';
+    if (id === 'companiesSection' || id === 'verificare') id = 'aziende';
+    let voceMenu = id;
+    if (id === 'company') {
+      if (MIE.includes(vista) && vista !== 'dashboard') daDove = vista; else if (vista === 'dashboard') daDove = 'dashboard';
+      vaiOriginale('company'); voceMenu = daDove;
+    } else if (MIE.includes(id)) {
+      vaiOriginale('__nessuna__');
+      if (id !== vista) { filtri = { q: '', regione: '', profilo: '', chi: '', stato: '', gruppo: '' }; pagina = 0; }
+      vista = id;
+    } else { vaiOriginale(id); vista = id; }
+    pDash.hidden = id !== 'dashboard'; pTab.hidden = !['oggi', 'aziende', 'turismo', 'archivio'].includes(id); pScheda.hidden = id !== 'company';
+    if (id === 'company') { vista = 'company'; disegnaScheda(); }
+    if (titolo) titolo.textContent = id === 'company' ? 'Scheda azienda' : NOMI_VOCI[id] || side.querySelector(`[data-voce="${id}"] span`)?.textContent || 'RADAR';
+    if (sottotitolo) sottotitolo.textContent = id === 'company' ? '' : SOTTOTITOLI[id] || '';
+    side.querySelectorAll('[data-voce]').forEach(b => b.classList.toggle('on', b.dataset.voce === voceMenu));
+    if (id === 'dashboard') disegnaDashboard();
+    if (pTab.hidden === false) disegnaTabella();
     window.scrollTo(0, 0);
   };
   side.addEventListener('click', e => { const b = e.target.closest('[data-voce]'); if (b) radarPage(b.dataset.voce); });
@@ -799,11 +1104,13 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   // Ogni volta che RADAR ridisegna (salvataggi, colleghi), aggiorno anche le parti nuove.
   const renderOriginale = window.render;
   window.render = render = function () {
-    renderOriginale(); riempiFiltri(); impagina(); approvazioni(); riporta(); tornaIndietro();
+    renderOriginale(); approvazioni();
     if (data.length && !identitaChiesta) identita();
-    if (voceAttiva === 'oggi' && !pOggi.hidden) disegnaOggi();
+    if (vista === 'dashboard') disegnaDashboard();
+    else if (vista === 'company') { const f = document.activeElement; if (!(pScheda.contains(f) && /INPUT|TEXTAREA|SELECT/.test(f.tagName))) disegnaScheda(); }
+    else if (MIE.includes(vista)) disegnaTabella();
+    else contatori(null);
   };
-  riempiFiltri();
-  radarPage('oggi');
+  radarPage('dashboard');
 })();
 </script></body></html>
