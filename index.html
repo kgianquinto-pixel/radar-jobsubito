@@ -409,6 +409,9 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
 .rs-dim{font-size:12.5px;color:#36506a;margin:-4px 0 8px}
 .rs-dim.ok{color:#0f6e56}.rs-dim.no{color:#a33333;font-weight:600}.rs-dim.dubbio{color:#8a5a00}
 .rs-dim a{color:inherit}
+
+.rs-facoltativi{margin-top:12px;border:1px dashed #cfdce8;border-radius:10px;padding:6px 10px}
+.rs-facoltativi summary{cursor:pointer;color:#36506a;font-size:13px}
 </style><script>
 /* RADAR 28 · menu laterale, pagina "Oggi", elenco aziende a pagine. Solo aspetto: i dati restano gli stessi. */
 (function () {
@@ -658,17 +661,18 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   const dl = document.createElement('dialog');
   dl.className = 'rs-dialog';
   dl.innerHTML = `<form id="rsLiForm" method="dialog"><h3><i class="ti ti-brand-linkedin" aria-hidden="true"></i> Aggiungi da LinkedIn</h3>
-    <p class="muted">Telefono, email, sede, P.IVA e dati di bilancio li cerca JOE da solo.</p>
+    <p class="muted">Bastano <b>link, nome e ruolo</b>. Profilo, città, telefono, email, P.IVA e dipendenti li cerca JOE entro un'ora. Gli altri campi compilateli solo se li sapete già.</p>
     <label>Link dell'annuncio su LinkedIn *<input name="url" type="url" required placeholder="https://www.linkedin.com/jobs/view/..."></label>
     <label>Nome dell'azienda *<input name="name" required maxlength="120" placeholder="Rossi Logistica Srl"></label>
-    <div class="rs-due"><label>Ruolo cercato *<input name="role" required maxlength="120" placeholder="Magazziniere"></label>
-    <label>Profilo *<select name="sector" required><option value="">Scegli…</option>${PROFILI.map(p => `<option>${p}</option>`).join('')}</select></label></div>
-    <div class="rs-due"><label>Città *<input name="location" required maxlength="80" placeholder="Torino"></label>
-    <label>Regione *<select name="region" required><option value="">Scegli…</option>${REGIONI.map(r => `<option>${r}</option>`).join('')}</select></label></div>
-    <label>Dipendenti * <small>(dalla pagina LinkedIn dell'azienda, sotto il nome)</small><select name="dipendenti" required><option value="">Scegli…</option>
+    <label>Ruolo cercato * <small>(il titolo dell'annuncio)</small><input name="role" required maxlength="120" placeholder="Magazziniere"></label>
+    <details class="rs-facoltativi"><summary>Altri dati (facoltativi)</summary>
+    <div class="rs-due"><label>Profilo<select name="sector"><option value="">Lo deduce JOE</option>${PROFILI.map(p => `<option>${p}</option>`).join('')}</select></label></div>
+    <div class="rs-due"><label>Città<input name="location" maxlength="80" placeholder="Torino"></label>
+    <label>Regione<select name="region"><option value="">La cerca JOE</option>${REGIONI.map(r => `<option>${r}</option>`).join('')}</select></label></div>
+    <label>Dipendenti <small>(dalla pagina LinkedIn dell'azienda, sotto il nome)</small><select name="dipendenti"><option value="">Li cerca JOE</option>
       <option>1-10</option><option>11-50</option><option>51-200</option><option>201-500</option><option>oltre 500</option><option>non indicato</option></select></label>
     <label>Sito dell'azienda <small>(facoltativo: lo trovi nella pagina LinkedIn dell'azienda, sezione "Informazioni")</small><input name="website" maxlength="200" placeholder="www.rossilogistica.it"></label>
-    <label>Note<textarea name="notes" rows="2" maxlength="600" placeholder="Es. cercano 3 persone, turni"></textarea></label>
+    <label>Note<textarea name="notes" rows="2" maxlength="600" placeholder="Es. cercano 3 persone, turni"></textarea></label></details>
     <p class="rs-errore" id="rsLiErr" role="alert"></p>
     <div class="rs-azioni"><button type="button" value="annulla">Annulla</button><button type="submit" class="btn mint">Salva in RADAR</button></div></form>`;
   document.body.append(dl);
