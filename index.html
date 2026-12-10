@@ -503,7 +503,7 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
 .rs-ann-vuoto{font-size:12.5px;margin:6px 0 0}
 .rs-crm select.rs-assegnata{background:#e1f5ee;color:#0f6e56;border-color:#9fd8c3}
 p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
-.rs-avviso{font-size:11.5px;color:#8a5a00;margin:3px 0 0;text-align:right}
+.rs-luogo{color:#1f4f7a!important;margin-top:2px}
 </style><script>
 /* RADAR 29 · Dashboard, CRM a tabella e scheda azienda a tre colonne (sul modello di HubSpot).
    Schema di Katia del 10 dicembre 2026. I dati restano gli stessi di RADAR 27/28: niente si perde. */
@@ -820,7 +820,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
   });
 
   // ---------- Scheda azienda (tre colonne, come HubSpot) ----------
-  const CAMPI = [['sector', 'Settore', 'profili'], ['location', 'Città'], ['region', 'Regione', 'regioni'], ['address', 'Indirizzo'],
+  const CAMPI = [['sector', 'Settore', 'profili'], ['location', 'Sede di lavoro (dall\'annuncio)'], ['region', 'Regione', 'regioni'], ['address', 'Sede legale'],
     ['phone', 'Telefono'], ['emailArchivio', 'Email aziendale'], ['website', 'Sito web'], ['vat', 'Partita IVA'], ['role', 'Ruoli cercati']];
   function campo([k, l, tipo], x) {
     const v = x[k] || '';
@@ -848,6 +848,24 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
     return parti.join(' ');
   }
   // Annunci della scheda: ognuno ha una chiave "commessa-annuncio" per salvarci il testo.
+  // Telefono ed email dell'azienda scritti nel testo di un annuncio (non le PEC): li uso se la scheda non li ha.
+  // Il telefono è il dato più importante per chiamare (Katia, 10 dicembre 2026).
+  function emailDaTesto(x, testo) {
+    if (!testo) return '';
+    const presi = [];
+    if (!x.phone) {
+      const t = (String(testo).match(/(?:\+39[\s.]?)?(?:0\d{1,4}[\s./-]?\d{3,4}[\s./-]?\d{2,5}|3\d{2}[\s./-]?\d{3}[\s./-]?\d{3,4})(?!\d)/) || [])[0];
+      const cifre = t ? t.replace(/[^\d]/g, '').replace(/^39(?=\d{9,10}$)/, '') : '';
+      if (cifre.length >= 6 && cifre.length <= 11) { x.phone = t.trim(); presi.push(`telefono ${x.phone}`); }
+    }
+    if (!x.emailArchivio) {
+      const e = (String(testo).match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) || []).map(m => m.toLowerCase().replace(/\.$/, ''))
+        .find(m => !/pec|legalmail|cert|postacert/.test(m.split('@')[1]));
+      if (e) { x.emailArchivio = e; presi.push(`email ${e}`); }
+    }
+    if (presi.length) attivita(x, 'nota', `Dal testo dell'annuncio: ${presi.join(', ')}`);
+    return presi.join(', ');
+  }
   function annunciDi(x) {
     const l = [];
     (x.commesse || []).forEach((c, ci) => (c.ads || []).forEach((a, ai) => l.push({ role: c.role, ...a, chiave: `${ci}-${ai}` })));
@@ -870,6 +888,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
         if (!f.testo) return 'Incolla il testo dell\'annuncio.';
         const ad = annuncioDaChiave(x, k); if (!ad) return 'Annuncio non trovato: ricaricate la pagina.';
         ad.text = f.testo; ad.testoCompleto = true; ad.testoDa = mioNome() || ''; ad.testoIl = adesso();
+        emailDaTesto(x, f.testo);
         attivita(x, 'nota', `Salvato il testo dell'annuncio: ${a.role || ''}`);
       });
   }
@@ -885,6 +904,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
         (c.ads = c.ads || []).push({ url: f.url.split('?')[0], source: f.fonte, text: f.testo, testoCompleto: !!f.testo, testoDa: f.testo ? mioNome() : '', testoIl: f.testo ? adesso() : '', date: oggi(), savedAt: adesso() });
         if (!ruoli(x).includes(f.role)) x.role = [x.role, f.role].filter(Boolean).join('; ');
         attivita(x, 'nota', `Nuovo annuncio (${f.fonte}): ${f.role}`);
+        emailDaTesto(x, f.testo);
       });
   }
   function disegnaScheda() {
@@ -909,7 +929,6 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
           ${CAMPI.map(c => campo(c, x)).join('')}
           <div class="rs-ro"><span>Dipendenti</span><b>${esc(x.dimensioneTesto && x.dimensione !== 'sconosciuta' ? x.dimensioneTesto : x.dipendentiLinkedin ? x.dipendentiLinkedin + ' (LinkedIn)' : 'Da completare')}</b></div>
           <div class="rs-ro"><span>Fatturato</span><b>${x.fatturato ? esc((x.fatturato / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' mln €' + (x.fatturatoAnno ? ' (' + x.fatturatoAnno + ')' : '')) : '—'}</b></div>
-          ${x.pec ? `<div class="rs-ro"><span>PEC</span><b>${esc(x.pec)}</b></div><p class="rs-avviso">La PEC è per comunicazioni ufficiali: non usatela per email commerciali.</p>` : ''}
           <div class="rs-ro"><span>Trovata da</span><b>${trovataDa(x)}</b></div>
           <button type="button" class="btn mint" data-salva-dati>Salva dati</button><span class="rs-salvato" aria-live="polite"></span>
           ${dimensioneRiga(x) || anagraficaSolo(x) ? `<div class="rs-sotto">${dimensioneRiga(x)}${anagraficaSolo(x)}</div>` : ''}
@@ -926,7 +945,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
         <div class="rs-box rs-annunci"><h3>Annunci (${annunci.length}) <button type="button" class="rs-mini" data-annuncio-nuovo>+ Aggiungi annuncio</button></h3>
           ${annunci.length ? annunci.map(a => {
             const completo = a.testoCompleto || (!String(a.source || '').startsWith('JOE') && a.text);
-            return `<div class="rs-ann" data-ann="${a.chiave}"><div class="rs-ann-testa"><div><b>${esc(a.role || 'Annuncio')}</b><small>${esc(a.source || '')}${a.date ? ' · ' + esc(dataIt(a.date)) : ''}</small></div>
+            return `<div class="rs-ann" data-ann="${a.chiave}"><div class="rs-ann-testa"><div><b>${esc(a.role || 'Annuncio')}</b><small>${esc(a.source || '')}${a.date ? ' · ' + esc(dataIt(a.date)) : ''}</small>${a.luogo ? `<small class="rs-luogo"><i class="ti ti-map-pin" aria-hidden="true"></i> Sede di lavoro: ${esc(a.luogo)}</small>` : ''}</div>
               <div class="rs-ann-azioni">${a.url ? `<a class="rs-mini" href="${esc(a.url)}" target="_blank" rel="noopener">Apri link</a>` : ''}<button type="button" class="rs-mini" data-incolla>${a.text ? (completo ? 'Modifica testo' : 'Incolla testo completo') : 'Incolla testo'}</button></div></div>
               ${a.text ? `<details class="rs-ann-testo" open><summary>${completo ? 'Testo dell\'annuncio salvato' + (a.testoDa ? ' da ' + esc(a.testoDa) : '') + (a.testoIl ? ' il ' + esc(dataIt(a.testoIl)) : '') : 'Estratto (dal sito di ricerca, non è il testo completo)'}</summary><p>${esc(a.text)}</p></details>` : '<p class="muted rs-ann-vuoto">Testo non salvato: copiatelo dall\'annuncio, così resta anche se lo tolgono.</p>'}
             </div>`;
@@ -1124,6 +1143,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
       anagrafica: 'da_completare', joeClassificazione: 'Valido', priority: 3, createdAt: oggiIso, contacts: [],
       commesse: [{ role: f.role, ads: [annuncio] }],
     });
+    emailDaTesto(data[data.length - 1], f.testo);
     save(); dl.close(); render();
   });
 
