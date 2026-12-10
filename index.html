@@ -412,6 +412,8 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
 
 .rs-facoltativi{margin-top:12px;border:1px dashed #cfdce8;border-radius:10px;padding:6px 10px}
 .rs-facoltativi summary{cursor:pointer;color:#36506a;font-size:13px}
+
+.rs-indietro{display:inline-flex;align-items:center;gap:6px;margin:0 8px 12px 0}
 </style><script>
 /* RADAR 28 · menu laterale, pagina "Oggi", elenco aziende a pagine. Solo aspetto: i dati restano gli stessi. */
 (function () {
@@ -714,6 +716,20 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   });
 
   // ---------- Approvazione ufficiale delle email ----------
+  // Tasto "Torna indietro" nella scheda dell'azienda: riporta alla lista da cui la si è aperta.
+  function tornaIndietro() {
+    const det = $('detail'); if (!det || !det.parentElement) return;
+    if (NOMI_VOCI[voceAttiva]) daDove = voceAttiva;
+    let b = document.querySelector('.rs-indietro');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn secondary rs-indietro';
+      b.onclick = () => radarPage(daDove);
+      det.parentElement.insertBefore(b, det);   // fuori dalle schede interne: si vede sempre
+    }
+    b.innerHTML = `<i class="ti ti-arrow-left" aria-hidden="true"></i> Torna a ${esc(NOMI_VOCI[daDove] || 'Oggi')}`;
+  }
+
   function riporta() {
     const x = data.find(a => a.id === selected); const det = $('detail');
     if (!x || !det || det.querySelector('.rs-riporta')) return;
@@ -759,18 +775,20 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
 
   // ---------- Navigazione ----------
   const vaiOriginale = window.radarPage;
-  let voceAttiva = 'oggi';
+  let voceAttiva = 'oggi', daDove = 'oggi';
+  const NOMI_VOCI = { oggi: 'Oggi', aziende: 'Aziende', turismo: 'Turismo e assistenza', verificare: 'Da verificare', archivio: 'Archivio' };
   window.radarPage = function (id) {
     let voce = id;
+    if (id === 'company' && NOMI_VOCI[voceAttiva]) daDove = voceAttiva;   // da dove si apre la scheda
     if (id === 'home' || id === 'oggi') { voce = 'oggi'; vaiOriginale('home'); }
     else if (id in nellaVista) { vaiOriginale('companiesSection'); }
-    else { vaiOriginale(id); if (id === 'companiesSection' || id === 'company') voce = vista; }
+    else { vaiOriginale(id); if (id === 'companiesSection') voce = vista; if (id === 'company') voce = daDove; }
     if (id in nellaVista) { vista = id; pagina = 0; $('rsRegione').value = ''; $('rsCategoria').value = ''; $('rsMie').checked = false; }
     voceAttiva = voce;
     pOggi.hidden = voce !== 'oggi';
     main.querySelector('[aria-label="Riepilogo commerciale"]')?.classList.toggle('rs-hide', true);
     if (titolo) titolo.textContent = { oggi: 'Buongiorno', aziende: 'Aziende', turismo: 'Turismo e assistenza', verificare: 'Da verificare', archivio: 'Archivio' }[voce] || side.querySelector(`[data-voce="${voce}"] span`)?.textContent || 'RADAR';
-    if (sottotitolo) sottotitolo.textContent = { oggi: 'Le aziende scelte per oggi e le chiamate da fare.', aziende: 'Le aziende da lavorare, 20 per pagina. Ristorazione, hotel e OSS sono nella loro scheda.', turismo: 'Ristorazione, hotel, OSS e assistenza: tenute a parte, non scartate.', verificare: 'Aziende su cui JOE ha un dubbio: controllatele e decidete voi.', archivio: 'Le aziende trovate prima del 9 dicembre 2026. Restano qui per riconoscere i doppioni: se una vi interessa, apritela e premete "Riporta in lista".' }[voce] || '';
+    if (sottotitolo) sottotitolo.textContent = { oggi: 'Le aziende scelte per oggi e le chiamate da fare.', aziende: 'Le aziende da lavorare, 20 per pagina. Ristorazione, hotel e OSS sono nella loro scheda.', turismo: 'Ristorazione, hotel, OSS e assistenza: tenute a parte, non scartate.', verificare: 'Aziende su cui JOE ha un dubbio: controllatele e decidete voi.', archivio: 'Aziende messe da parte: quelle trovate prima del 9 dicembre 2026, quelle troppo grandi (oltre 50 dipendenti) e quelle non lavorate per 15 giorni. Restano qui per riconoscere i doppioni: se una vi interessa, apritela e premete "Riporta in lista".' }[voce] || '';
     side.querySelectorAll('[data-voce]').forEach(b => b.classList.toggle('on', b.dataset.voce === voce));
     if (voce === 'oggi') disegnaOggi();
     impagina();
@@ -781,7 +799,7 @@ body:not(.rs-approvatore) [data-approve]{display:none!important}
   // Ogni volta che RADAR ridisegna (salvataggi, colleghi), aggiorno anche le parti nuove.
   const renderOriginale = window.render;
   window.render = render = function () {
-    renderOriginale(); riempiFiltri(); impagina(); approvazioni(); riporta();
+    renderOriginale(); riempiFiltri(); impagina(); approvazioni(); riporta(); tornaIndietro();
     if (data.length && !identitaChiesta) identita();
     if (voceAttiva === 'oggi' && !pOggi.hidden) disegnaOggi();
   };
