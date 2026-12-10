@@ -504,6 +504,10 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
 .rs-crm select.rs-assegnata{background:#e1f5ee;color:#0f6e56;border-color:#9fd8c3}
 p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
 .rs-luogo{color:#1f4f7a!important;margin-top:2px}
+/* Economia: chi non è Katia vede solo il riquadro con le sue provvigioni */
+#financePanel.rs-solo-mie > :not(:first-child):not(#rsMieFin){display:none!important}
+#financePanel.rs-solo-mie #finExport{display:none!important}
+.rs-miefin .rs-metriche{margin:12px 0}.rs-miefin .rs-metriche button{cursor:default}
 </style><script>
 /* RADAR 29 · Dashboard, CRM a tabella e scheda azienda a tre colonne (sul modello di HubSpot).
    Schema di Katia del 10 dicembre 2026. I dati restano gli stessi di RADAR 27/28: niente si perde. */
@@ -1074,6 +1078,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
     identitaChiesta = true;
     approvatore = await window.radarCloud.approvatore();
     document.body.classList.toggle('rs-approvatore', approvatore);
+    disegnaMieFin();
     const utenti = (await window.radarCloud.leggiDocumento('utenti')) || {};
     if (utenti[em]) { io = utenti[em]; $('radarUtente').textContent = io; render(); return; }
     const d = document.createElement('dialog');
@@ -1181,6 +1186,48 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
     }
   }
 
+  // ---------- Economia: Katia vede tutto, gli altri solo i propri clienti e provvigioni (10 dicembre 2026) ----------
+  // Versione semplice scelta da Katia: nasconde le voci degli altri nella pagina, non è una protezione del database.
+  const pFin = $('financePanel');
+  const mieFin = document.createElement('div');
+  mieFin.id = 'rsMieFin'; mieFin.className = 'rs-miefin';
+  pFin?.querySelector('.row')?.after(mieFin);
+  const euro = n => (Number(n) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+  const TIPI_FIN = { selection: 'Selezione', completion: 'Completion', staffing: 'Somministrazione' };
+  const STATI_FIN = { forecast: 'Prevista', earned: 'Maturata', invoiced: 'Fatturata', collected: 'Incassata' };
+  function quote(db, e) {   // stesse regole della pagina Economia di RADAR 27
+    const c = db.clients?.[e.companyId] || {}, v = Number(e.amount) || 0, st = e.type === 'staffing', l = [];
+    if (c.acquired === 'Gianluca') l.push({ name: 'Gianluca', value: v * (st ? .05 : .10) });
+    else if (c.acquired === 'Michela' || c.acquired === 'Simone') {
+      l.push({ name: c.acquired, value: v * (st ? .025 : .05) });
+      if (c.help) l.push({ name: 'Gianluca', value: v * (st ? .025 : .05) });
+    }
+    return l;
+  }
+  function disegnaMieFin() {
+    if (!pFin) return;
+    const tutto = approvatore;
+    pFin.classList.toggle('rs-solo-mie', !tutto);
+    if (tutto) { mieFin.innerHTML = ''; return; }
+    const chi = mioNome();
+    if (!chi) { mieFin.innerHTML = '<p class="rs-vuoto">Scegli chi sei per vedere le tue provvigioni.</p>'; return; }
+    const db = window.radarFinance?.get?.() || { clients: {}, entries: [] };
+    const voci = (db.entries || []).map(e => ({ e, mia: quote(db, e).filter(q => q.name === chi).reduce((t, q) => t + q.value, 0) }))
+      .filter(v => v.mia > 0).sort((a, b) => String(b.e.month).localeCompare(String(a.e.month)));
+    const maturate = voci.filter(v => v.e.status !== 'forecast');
+    const tot = maturate.reduce((t, v) => t + v.mia, 0), pagate = maturate.filter(v => v.e.liquidated).reduce((t, v) => t + v.mia, 0);
+    const previste = voci.filter(v => v.e.status === 'forecast').reduce((t, v) => t + v.mia, 0);
+    const clienti = Object.values(db.clients || {}).filter(c => c.won && c.acquired === chi).length;
+    const nome = id => esc(data.find(x => String(x.id) === String(id))?.name || 'Azienda');
+    mieFin.innerHTML = `<p class="muted">Qui vedi solo i tuoi clienti e le tue provvigioni. Le voci le inserisce Katia.</p>
+      <div class="rs-metriche">${[['I miei clienti acquisiti', clienti], ['Provvigioni maturate', euro(tot)], ['Già liquidate', euro(pagate)], ['Da liquidare', euro(tot - pagate)]]
+        .map(([l, n]) => `<button type="button" tabindex="-1"><span>${l}</span><b>${n}</b></button>`).join('')}</div>
+      ${previste ? `<p class="muted">Previste (non ancora maturate): <b>${euro(previste)}</b></p>` : ''}
+      <div class="rs-tabwrap"><table class="rs-crm"><thead><tr><th>Mese</th><th>Azienda</th><th>Voce</th><th>Stato</th><th>La mia provvigione</th><th>Liquidata</th></tr></thead><tbody>
+      ${voci.length ? voci.map(({ e, mia }) => `<tr><td>${esc(e.month)}</td><td>${nome(e.companyId)}</td><td>${TIPI_FIN[e.type] || ''}${e.description ? `<small style="display:block;color:#5c7389">${esc(e.description)}</small>` : ''}</td><td>${STATI_FIN[e.status] || ''}</td><td><b>${euro(mia)}</b></td><td>${e.liquidated ? 'Sì' : 'No'}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="rs-vuoto">Nessuna provvigione registrata per te.</td></tr>'}</tbody></table></div>`;
+  }
+
   // ---------- Navigazione ----------
   const vaiOriginale = window.radarPage;
   const MIE = ['dashboard', 'oggi', 'aziende', 'turismo', 'archivio'];
@@ -1202,6 +1249,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
     if (sottotitolo) sottotitolo.textContent = id === 'company' ? '' : SOTTOTITOLI[id] || '';
     side.querySelectorAll('[data-voce]').forEach(b => b.classList.toggle('on', b.dataset.voce === voceMenu));
     if (id === 'dashboard') disegnaDashboard();
+    if (id === 'financePanel') disegnaMieFin();
     if (pTab.hidden === false) disegnaTabella();
     window.scrollTo(0, 0);
   };
@@ -1215,7 +1263,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
     if (vista === 'dashboard') disegnaDashboard();
     else if (vista === 'company') { const f = document.activeElement; if (!(pScheda.contains(f) && /INPUT|TEXTAREA|SELECT/.test(f.tagName))) disegnaScheda(); }
     else if (MIE.includes(vista)) disegnaTabella();
-    else contatori(null);
+    else { contatori(null); if (vista === 'financePanel') disegnaMieFin(); }
   };
   radarPage('dashboard');
 })();
