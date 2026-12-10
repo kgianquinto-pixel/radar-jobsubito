@@ -503,6 +503,7 @@ table.rs-crm{width:100%;border-collapse:collapse;font-size:13.5px}
 .rs-ann-vuoto{font-size:12.5px;margin:6px 0 0}
 .rs-crm select.rs-assegnata{background:#e1f5ee;color:#0f6e56;border-color:#9fd8c3}
 p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
+.rs-avviso{font-size:11.5px;color:#8a5a00;margin:3px 0 0;text-align:right}
 </style><script>
 /* RADAR 29 · Dashboard, CRM a tabella e scheda azienda a tre colonne (sul modello di HubSpot).
    Schema di Katia del 10 dicembre 2026. I dati restano gli stessi di RADAR 27/28: niente si perde. */
@@ -908,6 +909,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
           ${CAMPI.map(c => campo(c, x)).join('')}
           <div class="rs-ro"><span>Dipendenti</span><b>${esc(x.dimensioneTesto && x.dimensione !== 'sconosciuta' ? x.dimensioneTesto : x.dipendentiLinkedin ? x.dipendentiLinkedin + ' (LinkedIn)' : 'Da completare')}</b></div>
           <div class="rs-ro"><span>Fatturato</span><b>${x.fatturato ? esc((x.fatturato / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' mln €' + (x.fatturatoAnno ? ' (' + x.fatturatoAnno + ')' : '')) : '—'}</b></div>
+          ${x.pec ? `<div class="rs-ro"><span>PEC</span><b>${esc(x.pec)}</b></div><p class="rs-avviso">La PEC è per comunicazioni ufficiali: non usatela per email commerciali.</p>` : ''}
           <div class="rs-ro"><span>Trovata da</span><b>${trovataDa(x)}</b></div>
           <button type="button" class="btn mint" data-salva-dati>Salva dati</button><span class="rs-salvato" aria-live="polite"></span>
           ${dimensioneRiga(x) || anagraficaSolo(x) ? `<div class="rs-sotto">${dimensioneRiga(x)}${anagraficaSolo(x)}</div>` : ''}
