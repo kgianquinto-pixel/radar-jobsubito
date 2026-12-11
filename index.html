@@ -1186,8 +1186,13 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
     }
   }
 
-  // ---------- Economia: Katia vede tutto, gli altri solo i propri clienti e provvigioni (10 dicembre 2026) ----------
-  // Versione semplice scelta da Katia: nasconde le voci degli altri nella pagina, non è una protezione del database.
+  // ---------- Economia: la vedono solo Katia e Gianluca (Katia, 11 dicembre 2026) ----------
+  // Versione semplice scelta da Katia: nasconde la pagina agli altri, non è una protezione del database.
+  const vedeEconomia = () => approvatore || mioNome() === 'Gianluca';
+  function menuEconomia() {
+    const b = side.querySelector('[data-voce="financePanel"]');
+    if (b) b.hidden = !vedeEconomia();
+  }
   const pFin = $('financePanel');
   const mieFin = document.createElement('div');
   mieFin.id = 'rsMieFin'; mieFin.className = 'rs-miefin';
@@ -1206,9 +1211,12 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
   }
   function disegnaMieFin() {
     if (!pFin) return;
-    const tutto = approvatore;
+    menuEconomia();
+    const tutto = vedeEconomia();
     pFin.classList.toggle('rs-solo-mie', !tutto);
     if (tutto) { mieFin.innerHTML = ''; return; }
+    mieFin.innerHTML = '<p class="rs-vuoto">La pagina Economia è riservata a Katia e Gianluca.</p>';
+    return;
     const chi = mioNome();
     if (!chi) { mieFin.innerHTML = '<p class="rs-vuoto">Scegli chi sei per vedere le tue provvigioni.</p>'; return; }
     const db = window.radarFinance?.get?.() || { clients: {}, entries: [] };
@@ -1264,6 +1272,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
     else if (vista === 'company') { const f = document.activeElement; if (!(pScheda.contains(f) && /INPUT|TEXTAREA|SELECT/.test(f.tagName))) disegnaScheda(); }
     else if (MIE.includes(vista)) disegnaTabella();
     else { contatori(null); if (vista === 'financePanel') disegnaMieFin(); }
+    menuEconomia();
   };
   radarPage('dashboard');
 })();
