@@ -509,6 +509,11 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
 #financePanel.rs-solo-mie #finExport{display:none!important}
 .rs-miefin .rs-metriche{margin:12px 0}.rs-miefin .rs-metriche button{cursor:default}
 .rs-turno{margin:0 0 10px;font-size:14px;color:#1f4f7a}
+/* Tabella con righe e colonne (Katia, 11 dicembre 2026) */
+table.rs-crm th,table.rs-crm td{border:1px solid #dbe5ee}
+table.rs-crm tr:last-child td{border-bottom:1px solid #dbe5ee}
+table.rs-crm tbody tr:nth-child(even) td{background:#f9fbfd}
+table.rs-crm tbody tr:hover td{background:#eef5fb}
 </style><script>
 /* RADAR 29 · Dashboard, CRM a tabella e scheda azienda a tre colonne (sul modello di HubSpot).
    Schema di Katia del 10 dicembre 2026. I dati restano gli stessi di RADAR 27/28: niente si perde. */
@@ -612,15 +617,16 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
   // ---------- Le aziende del giorno (scelte da JOE) ----------
   let elencoOggi = null;
   // Regione del giorno (Katia, 11 dicembre 2026): stesso turno di JOE (joe/turni.py). Se cambia lì, cambia qui.
-  const REGIONI_TURNO = ['Lazio', 'Toscana', 'Umbria', 'Marche', 'Emilia-Romagna', 'Liguria', 'Piemonte', "Valle d'Aosta",
-    'Lombardia', 'Veneto', 'Trentino-Alto Adige', 'Friuli-Venezia Giulia'];
+  // 10 regioni: Trentino-Alto Adige e Valle d'Aosta tolte da Katia l'11 dicembre 2026.
+  const REGIONI_TURNO = ['Lazio', 'Toscana', 'Umbria', 'Marche', 'Emilia-Romagna', 'Liguria', 'Piemonte',
+    'Lombardia', 'Veneto', 'Friuli-Venezia Giulia'];
   const REGIONI_VICINE = {
     'Lazio': ['Umbria', 'Toscana', 'Marche'], 'Toscana': ['Emilia-Romagna', 'Liguria', 'Umbria', 'Lazio'],
     'Umbria': ['Toscana', 'Marche', 'Lazio'], 'Marche': ['Emilia-Romagna', 'Umbria', 'Toscana'],
     'Emilia-Romagna': ['Lombardia', 'Veneto', 'Toscana', 'Marche'], 'Liguria': ['Piemonte', 'Toscana', 'Emilia-Romagna'],
-    'Piemonte': ['Lombardia', "Valle d'Aosta", 'Liguria'], "Valle d'Aosta": ['Piemonte', 'Lombardia'],
-    'Lombardia': ['Emilia-Romagna', 'Piemonte', 'Veneto'], 'Veneto': ['Friuli-Venezia Giulia', 'Trentino-Alto Adige', 'Lombardia', 'Emilia-Romagna'],
-    'Trentino-Alto Adige': ['Veneto', 'Lombardia'], 'Friuli-Venezia Giulia': ['Veneto', 'Trentino-Alto Adige'],
+    'Piemonte': ['Lombardia', 'Liguria'],
+    'Lombardia': ['Emilia-Romagna', 'Piemonte', 'Veneto'], 'Veneto': ['Friuli-Venezia Giulia', 'Lombardia', 'Emilia-Romagna'],
+    'Friuli-Venezia Giulia': ['Veneto'],
   };
   const INIZIO_TURNO = '2026-12-14';
   function regioneDelGiorno(g) {
