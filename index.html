@@ -508,6 +508,7 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
 #financePanel.rs-solo-mie > :not(:first-child):not(#rsMieFin){display:none!important}
 #financePanel.rs-solo-mie #finExport{display:none!important}
 .rs-miefin .rs-metriche{margin:12px 0}.rs-miefin .rs-metriche button{cursor:default}
+.rs-turno{margin:0 0 10px;font-size:14px;color:#1f4f7a}
 </style><script>
 /* RADAR 29 · Dashboard, CRM a tabella e scheda azienda a tre colonne (sul modello di HubSpot).
    Schema di Katia del 10 dicembre 2026. I dati restano gli stessi di RADAR 27/28: niente si perde. */
@@ -610,6 +611,26 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
 
   // ---------- Le aziende del giorno (scelte da JOE) ----------
   let elencoOggi = null;
+  // Regione del giorno (Katia, 11 dicembre 2026): stesso turno di JOE (joe/turni.py). Se cambia lì, cambia qui.
+  const REGIONI_TURNO = ['Lazio', 'Toscana', 'Umbria', 'Marche', 'Emilia-Romagna', 'Liguria', 'Piemonte', "Valle d'Aosta",
+    'Lombardia', 'Veneto', 'Trentino-Alto Adige', 'Friuli-Venezia Giulia'];
+  const REGIONI_VICINE = {
+    'Lazio': ['Umbria', 'Toscana', 'Marche'], 'Toscana': ['Emilia-Romagna', 'Liguria', 'Umbria', 'Lazio'],
+    'Umbria': ['Toscana', 'Marche', 'Lazio'], 'Marche': ['Emilia-Romagna', 'Umbria', 'Toscana'],
+    'Emilia-Romagna': ['Lombardia', 'Veneto', 'Toscana', 'Marche'], 'Liguria': ['Piemonte', 'Toscana', 'Emilia-Romagna'],
+    'Piemonte': ['Lombardia', "Valle d'Aosta", 'Liguria'], "Valle d'Aosta": ['Piemonte', 'Lombardia'],
+    'Lombardia': ['Emilia-Romagna', 'Piemonte', 'Veneto'], 'Veneto': ['Friuli-Venezia Giulia', 'Trentino-Alto Adige', 'Lombardia', 'Emilia-Romagna'],
+    'Trentino-Alto Adige': ['Veneto', 'Lombardia'], 'Friuli-Venezia Giulia': ['Veneto', 'Trentino-Alto Adige'],
+  };
+  const INIZIO_TURNO = '2026-12-14';
+  function regioneDelGiorno(g) {
+    if (g < INIZIO_TURNO) return '';
+    let n = 0;
+    for (let t = Date.parse(INIZIO_TURNO + 'T12:00:00Z'); t < Date.parse(g + 'T12:00:00Z'); t += 864e5) {
+      const w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) n++;
+    }
+    return REGIONI_TURNO[n % REGIONI_TURNO.length];
+  }
   async function elencoDelGiorno() {
     const g = oggi();
     if (elencoOggi?.giorno === g) return elencoOggi;
@@ -619,7 +640,22 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
     if (salvato?.giorno === g && (salvato.ids || []).some(id => validi.has(String(id)))) { elencoOggi = salvato; return elencoOggi; }
     const candidati = data.filter(x => attiva(x) && !archiviata(x) && !turismo(x) && x.dimensione !== 'grande' && x.status === 'new' && !daVerificare(x) && !assegnata(x) && String(x.source || '').startsWith('JOE'))
       .sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || String(a.name).localeCompare(String(b.name)));
-    // Si gira tra le regioni (una per regione a ogni giro), alternando i profili; l'ordine delle regioni ruota ogni giorno.
+    const turno = regioneDelGiorno(g);
+    if (turno) {   // dal 14 dicembre 2026: prima la regione del giorno, poi le vicine, poi le altre; profili alternati
+      candidati.sort((a, b) => (b.perIlGiorno === g) - (a.perIlGiorno === g));
+      const usati = {}, scelte = [];
+      for (const r of [turno, ...(REGIONI_VICINE[turno] || []), ...REGIONI_TURNO.filter(z => z !== turno && !(REGIONI_VICINE[turno] || []).includes(z)), '']) {
+        const l = candidati.filter(x => (x.region || '') === r);
+        while (l.length && scelte.length < QUANTE_AL_GIORNO) {
+          let k = 0; l.forEach((x, n) => { if ((usati[x.sector] || 0) < (usati[l[k].sector] || 0)) k = n; });
+          const x = l.splice(k, 1)[0]; usati[x.sector] = (usati[x.sector] || 0) + 1; scelte.push(x);
+        }
+      }
+      elencoOggi = { giorno: g, regione: turno, ids: scelte.map(x => x.id) };
+      await window.radarCloud?.scriviDocumento?.('chiamate_oggi', elencoOggi);
+      return elencoOggi;
+    }
+    // Prima del turno: si gira tra le regioni (una per regione a ogni giro), alternando i profili.
     const perRegione = new Map();
     candidati.forEach(x => { const k = x.region || ''; if (!perRegione.has(k)) perRegione.set(k, []); perRegione.get(k).push(x); });
     const regioni = [...perRegione.keys()].sort();
@@ -738,7 +774,8 @@ p.rs-dim.no{margin:10px 0 0;font-size:13px;color:#a33333}
       const caricate = data.filter(x => daLinkedin(x) && String(x.createdAt || '').startsWith(g));
       const persone = [...new Set([mioNome(), ...caricate.map(x => x.addedBy), ...TEAM.filter(p => chiamateDi(p, true))].filter(Boolean))];
       const nVer = data.filter(x => nonAssegnateLibere(x) && daVerificare(x)).length, nAltre = data.filter(x => nonAssegnateLibere(x) && !daVerificare(x) && !(elencoOggi?.ids || []).some(id => String(id) === String(x.id))).length;
-      testa = `<div class="rs-titolo"><div class="rs-riassunto">${persone.map(p => `<span class="rs-prog">${esc(p)} · ${chiamateDi(p, true)} chiamate oggi · LinkedIn ${caricate.filter(x => x.addedBy === p).length}/${LINKEDIN_A_TESTA}</span>`).join('')}</div>
+      const turnoOggi = regioneDelGiorno(g);
+      testa = `${turnoOggi ? `<p class="rs-turno"><i class="ti ti-map-pin" aria-hidden="true"></i> Regione di oggi: <b>${esc(turnoOggi)}</b></p>` : ''}<div class="rs-titolo"><div class="rs-riassunto">${persone.map(p => `<span class="rs-prog">${esc(p)} · ${chiamateDi(p, true)} chiamate oggi · LinkedIn ${caricate.filter(x => x.addedBy === p).length}/${LINKEDIN_A_TESTA}</span>`).join('')}</div>
         <button type="button" class="btn mint" data-linkedin><i class="ti ti-brand-linkedin" aria-hidden="true"></i> Aggiungi da LinkedIn</button></div>
         <div class="rs-chip-filtri"><span>Mostra anche:</span><button type="button" data-extra="verificare" class="${extraOggi === 'verificare' ? 'on' : ''}">Da verificare (${nVer})</button><button type="button" data-extra="altre" class="${extraOggi === 'altre' ? 'on' : ''}">Altre non assegnate (${nAltre})</button></div>`;
     }
